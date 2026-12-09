@@ -238,14 +238,14 @@
 
   <details class="setup">
     <summary>Medications being watched</summary>
-    <p class="hint">One per line, brand and generic on separate lines. This is a list of drugs patients call about, not a list of what we stock. Leaving a drug on here after we stop carrying it is the right call: the levothyroxine recall generated calls from patients we had not filled in months. IV and infusion products are left off automatically; self-injected pens, autoinjectors, and prefilled syringes stay on.</p>
+    <p class="hint">One per line, brand and generic on separate lines. This is a list of drugs patients call about, not a list of what we stock. Leaving a drug on here after we stop carrying it is the right call: the levothyroxine recall generated calls from patients we had not filled in months. IV and infusion products and compounded medications are left off automatically; self-injected pens, autoinjectors, and prefilled syringes stay on.</p>
     <textarea id="watchlist" spellcheck="false"></textarea>
     <p class="hint">Saved in this browser on this computer. <button class="toggle" id="resetBtn" type="button">Reset to the default list</button></p>
   </details>
 </main>
 
 <footer>
-  Source: FDA openFDA drug enforcement database plus a news watch for FDA drug recall coverage, refreshed every 4 hours. Public data only, no patient information. Early alerts are news stories matched to the watch list before FDA posts its classified entry; once that entry appears, it replaces the news card. IV and infusion products are excluded. Call volume ratings are a rough guide based on how widely a drug is prescribed, not on our dispensing data. Confirm any recall on fda.gov before acting on it, and send clinical questions to a pharmacist.
+  Source: FDA openFDA drug enforcement database plus a news watch for FDA drug recall coverage, refreshed every 4 hours. Public data only, no patient information. Early alerts are news stories matched to the watch list before FDA posts its classified entry; once that entry appears, it replaces the news card. IV and infusion products and compounded medications are excluded. Call volume ratings are a rough guide based on how widely a drug is prescribed, not on our dispensing data. Confirm any recall on fda.gov before acting on it, and send clinical questions to a pharmacist.
 </footer>
 
 <script>
@@ -313,7 +313,7 @@
   var el = function (id) { return document.getElementById(id); };
   var recalls = [], seen = load(LS_SEEN, {});
   var notified = load(LS_NOTIFIED, {});
-  var lastFailed = 0, fdaDown = false, hiddenIV = 0;
+  var lastFailed = 0, fdaDown = false, hiddenIV = 0, hiddenComp = 0;
   var newsUpdated = null, newsLoaded = false;
 
   // IV and infusion products (hospital bags, drips, premixes) are left off
@@ -330,6 +330,23 @@
     if (!text || SELF_INJECT_RE.test(text)) return false;
     return IV_RE.test(text) || IV_CAPS_RE.test(text);
   }
+  // Compounded products are left off the board too: Prescription Mart does
+  // not dispense compounded medications (Bobby, December 9, 2026). FDA rarely
+  // labels them "compounded", so two signals count: explicit compounding
+  // wording, or semaglutide or tirzepatide sold without an approved brand
+  // name (the approved versions are Ozempic, Wegovy, Rybelsus, Mounjaro and
+  // Zepbound; unbranded vials and syringes come from compounders). News
+  // headlines get the explicit wording test only, so a headline that just
+  // says "semaglutide" still shows.
+  var COMPOUND_RE = /compound(?:ed|ing|ers?)\b|outsourcing facilit|\b503\s?b\b/i;
+  var GLP1_RE = /\b(?:semaglutide|tirzepatide)\b/i;
+  var GLP1_BRAND_RE = /ozempic|wegovy|rybelsus|mounjaro|zepbound/i;
+  function isCompounded(text, explicitOnly) {
+    if (!text) return false;
+    if (COMPOUND_RE.test(text)) return true;
+    return !explicitOnly && GLP1_RE.test(text) && !GLP1_BRAND_RE.test(text);
+  }
+
 
   // Whole-word matching, so "citalopram" does not match inside
   // "escitalopram" and label the wrong drug.
@@ -451,7 +468,7 @@
 
     var days = 180, end = new Date();
     var from = ymd(new Date(end.getTime() - days * 86400000)), to = ymd(end);
-    var found = {}, early = [], failed = 0, hidden = {};
+    var found = {}, early = [], failed = 0, hidden = {}, hiddenC = {};
     var groups = batches(list, 15);
     var ms = matchers(list);
 
@@ -474,6 +491,7 @@
         if (!hits.length) return;
         var dk = hits.slice().sort().join(',');
         if (isIVorInfusion(title + ' ' + summary)) { hidden['news|' + dk] = true; return; }
+        if (isCompounded(title + ' ' + summary, true)) { hiddenC['news|' + dk] = true; return; }
         var d = (it.date || '').replace(/-/g, '').slice(0, 8);
         if (d.length !== 8) return;
         var sp = splitHeadline(title);
@@ -509,6 +527,7 @@
           var hits = hitsIn(gm, desc);
           var key = r.recall_number || (r.recalling_firm + '|' + desc.slice(0, 50));
           if (isIVorInfusion(desc)) { hidden[key] = true; return; }
+          if (isCompounded(desc + ' ' + (r.recalling_firm || ''))) { hiddenC[key] = true; return; }
           if (!found[key]) {
             found[key] = {
               key: key, label: hits.length ? hits.join(', ') : desc.slice(0, 40),
@@ -542,6 +561,7 @@
       fdaDown = failed === groups.length;
       lastFailed = failed;
       hiddenIV = Object.keys(hidden).length;
+      hiddenComp = Object.keys(hiddenC).length;
       var classified = Object.keys(found).map(function (k) { return found[k]; });
 
       // Once FDA posts the classified entry, it replaces the news card for
@@ -684,6 +704,7 @@
     var m = el('meta'), parts = ['Checked ' + relTime(load(LS_LAST, null))], warn = false;
     if (lastFailed && !fdaDown) { parts.push(lastFailed + ' FDA batch(es) failed, press Check again'); warn = true; }
     if (hiddenIV) parts.push(hiddenIV + ' IV or infusion recall' + (hiddenIV === 1 ? '' : 's') + ' hidden');
+    if (hiddenComp) parts.push(hiddenComp + ' compounded recall' + (hiddenComp === 1 ? '' : 's') + ' hidden');
     if (newsUpdated) {
       var hrs = (Date.now() - new Date(newsUpdated).getTime()) / 3600000;
       if (hrs > 24) { parts.push('news watch last updated ' + relTime(newsUpdated)); warn = true; }

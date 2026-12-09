@@ -8,7 +8,8 @@
 //   5. Every recall FDA has for the watch list in the last 180 days is on
 //      the board (except IV and infusion products, which the page hides),
 //      found by asking FDA directly, separately from the page.
-//   6. Nothing is hidden as IV without explicit IV wording, judged by a
+//   6. Nothing is hidden as IV without explicit IV wording, and nothing
+//      hidden as compounded is an FDA-approved product, each judged by a
 //      separate rule from the page's, so a filter mistake cannot hide
 //      recalls patients call about without anyone noticing.
 //
@@ -149,12 +150,15 @@ async function fdaBatch(group, from, to) {
     const grab = n => { const m = src.match(new RegExp('var ' + n + ' = (/.*/[a-z]*);')); return m && eval(m[1]); };
     const IV = grab('IV_RE'), IVC = grab('IV_CAPS_RE'), SELF = grab('SELF_INJECT_RE');
     const isIV = t => IV && !SELF.test(t) && (IV.test(t) || IVC.test(t));
+    const CMP = grab('COMPOUND_RE'), GLP = grab('GLP1_RE'), BRAND = grab('GLP1_BRAND_RE');
+    const isComp = t => CMP && (CMP.test(t) || (GLP.test(t) && !BRAND.test(t)));
     const end = new Date(), from = ymd(new Date(end - 180 * 86400000)), to = ymd(end);
-    const expected = new Map(), hiddenRecs = new Map();
+    const expected = new Map(), hiddenRecs = new Map(), compRecs = new Map();
     for (let i = 0; i < list.length; i += 15) {
       for (const r of await fdaBatch(list.slice(i, i + 15), from, to)) {
         if (!r.recall_number || expected.has(r.recall_number)) continue;
         if (isIV(r.product_description || '')) { hiddenRecs.set(r.recall_number, r); continue; }
+        if (isComp((r.product_description || '') + ' ' + (r.recalling_firm || ''))) { compRecs.set(r.recall_number, r); continue; }
         expected.set(r.recall_number, r);
       }
     }
@@ -168,8 +172,8 @@ async function fdaBatch(group, from, to) {
     if (newest) rec('Newest watched recall is on the board', shown.has(newest.recall_number),
       newest.recall_number + ', ' + newest.product_description.slice(0, 70) + ' (posted ' + newest.report_date + ')');
     const hiddenOnPage = +((meta.match(/(\d+) IV or infusion recall/) || [0, 0])[1]);
-    rec('IV and infusion filter count matches', hiddenOnPage === hiddenRecs.size,
-      'page hid ' + hiddenOnPage + ', check counted ' + hiddenRecs.size, 'warn');
+    rec('IV and infusion filter count matches', hiddenOnPage >= hiddenRecs.size,
+      'page hid ' + hiddenOnPage + ', check counted ' + hiddenRecs.size + ' FDA records (the page also counts hidden news stories)', 'warn');
     // Independent rule: the route or container must say IV, not just a word
     // like "infusion" anywhere (it can be part of a company name).
     const EXPLICIT = /intravenous|\bi\.?v\.? (?:use|bag|push|solution|infusion|only)|for (?:iv |intravenous )?infusion|infusion (?:bag|solution|container)|premix|piggyback|flexible container|viaflex|galaxy|\bin (?:\d+(?:\.\d+)?%\s*)?(?:dextrose|sodium chloride)/i;
@@ -177,6 +181,17 @@ async function fdaBatch(group, from, to) {
     rec('Nothing is wrongly hidden by the IV filter', !doubtful.length, doubtful.length
       ? 'hidden without clear IV wording, check these: ' + doubtful.slice(0, 5).map(r => r.recall_number + ' ' + r.product_description.slice(0, 60)).join('; ')
       : hiddenRecs.size + ' hidden, all clearly IV or infusion products');
+    const compOnPage = +((meta.match(/(\d+) compounded recall/) || [0, 0])[1]);
+    rec('Compounded filter count matches', compOnPage >= compRecs.size,
+      'page hid ' + compOnPage + ', check counted ' + compRecs.size + ' FDA records (the page also counts hidden news stories)', 'warn');
+    // Independent rule: FDA links approved products to its product label
+    // database (the openfda field). Compounded products have no such link,
+    // so a hidden record that has one, without compounding wording, is suspect.
+    const approved = [...compRecs.values()].filter(r => r.openfda && Object.keys(r.openfda).length &&
+      !/compound|outsourc|503\s?b/i.test(r.product_description + ' ' + r.recalling_firm));
+    rec('Nothing hidden as compounded is an approved product', !approved.length, approved.length
+      ? 'hidden as compounded but linked to an approved FDA product, check these: ' + approved.slice(0, 5).map(r => r.recall_number + ' ' + r.product_description.slice(0, 60)).join('; ')
+      : compRecs.size + ' hidden, none linked to an approved FDA product');
   } catch (e) {
     rec('Page end-to-end check', false, e.message.split('\n')[0]);
   } finally { if (browser) await browser.close(); }
