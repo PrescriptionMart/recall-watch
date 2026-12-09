@@ -12,164 +12,264 @@
 <meta name="apple-mobile-web-app-title" content="Recalls">
 <style>
   :root {
-    --navy: #1B4F8A; --navy-soft: #eaf0f7; --ink: #1d2229; --muted: #5c6672; --line: #d8dee6;
-    --bg: #eef1f5; --card: #fff;
-    --c1: #a3172a; --c1-soft: #fdeaea; --c2: #8a5a0b; --c2-soft: #fdf3e0; --c3: #5c6672; --c3-soft: #eef1f5;
-    --no-soft: #f3f4f6;
+    --navy: #1B4F8A; --navy-deep: #123a68; --navy-ink: #0f2f55;
+    --ink: #17202b; --ink-2: #3a4553; --muted: #66717e; --faint: #8a94a1;
+    --line: #dfe4ea; --bg: #f2f4f7; --card: #fff;
+    --c1: #b4232f; --c1-soft: #fdecee; --c1-line: #f3c2c7;
+    --c2: #b7791f; --c2-soft: #fdf5e6; --c2-line: #f0d9a8;
+    --c3: #7b8794; --c3-soft: #eef1f4;
+    --ok: #1f7a4c; --ok-soft: #e8f5ee; --ok-line: #b9e0c9;
+    --radius: 14px;
+    --shadow-1: 0 1px 2px rgba(16,32,56,.06), 0 1px 1px rgba(16,32,56,.04);
+    --shadow-2: 0 10px 30px rgba(13,38,72,.18), 0 2px 6px rgba(13,38,72,.10);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
-  body { font-family: Calibri, 'Segoe UI', system-ui, Arial, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
-  header { background: var(--navy); color: #fff; padding: 14px 24px; }
-  header .wrap { max-width: 1080px; margin: 0 auto; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 20px; font-weight: 600; }
-  header p { margin: 0; font-size: 13.5px; opacity: .85; }
+  body { font-family: Calibri, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
-  /* search bar stays pinned while scrolling results */
-  .searchbar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 24px 10px; border-bottom: 1px solid transparent; }
-  .searchbar.scrolled { border-bottom-color: var(--line); box-shadow: 0 2px 8px rgba(0,0,0,.05); }
-  .searchbar .wrap { max-width: 1080px; margin: 0 auto; }
-  .inputs { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 10px; }
-  .field { position: relative; }
-  .field input {
-    width: 100%; font-family: inherit; font-size: 18px; padding: 13px 40px 13px 44px;
-    border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); outline: none;
-    -webkit-appearance: none; appearance: none;
+  /* ---------- hero: title scrolls away, search stays pinned ---------- */
+  .hero {
+    position: sticky; top: -78px; z-index: 10;
+    background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 60%, #2463a8 100%);
+    color: #fff; padding: 22px 0 16px;
   }
-  .field input::-webkit-search-cancel-button { display: none; }
-  .field input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(27,79,138,.15); }
-  .field .icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; font-weight: 700; pointer-events: none; }
-  .field .clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: none;
-    font-size: 22px; color: var(--muted); cursor: pointer; padding: 4px 8px; display: none; }
-  .field.has .clear { display: block; }
-  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
-  .chip { font-family: inherit; font-size: 13.5px; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--line);
-    background: #fff; color: var(--muted); cursor: pointer; font-weight: 600; }
-  .chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
-  .chips .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
-  .countline { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
-  .countline b { color: var(--ink); }
+  .hero::after { content: ''; position: absolute; inset: auto 0 -1px 0; height: 1px; background: rgba(0,0,0,.06); }
+  .brand { display: flex; align-items: center; gap: 14px; height: 56px; margin-bottom: 22px; }
+  .brand .logo { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.14); display: grid; place-items: center; }
+  .brand h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: .2px; line-height: 1.1; }
+  .brand p { margin: 2px 0 0; font-size: 14.5px; opacity: .82; }
 
-  main { max-width: 1128px; margin: 0 auto; padding: 6px 24px 70px; }
-  .hint { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 14.5px; color: var(--muted); margin: 6px 0 14px; line-height: 1.5; }
-  .hint b { color: var(--ink); }
-  .section-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin: 14px 2px 8px; }
+  .search {
+    display: flex; align-items: stretch; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-2);
+    overflow: hidden; border: 2px solid transparent; transition: border-color .15s ease;
+  }
+  .search:focus-within { border-color: #8fb7e8; }
+  .search .f { position: relative; display: flex; align-items: center; }
+  .search .f.main { flex: 1 1 auto; }
+  .search .f.lot { flex: 0 0 280px; border-left: 1px solid var(--line); }
+  .search svg { position: absolute; left: 18px; color: var(--faint); pointer-events: none; }
+  .search input {
+    width: 100%; border: none; outline: none; background: transparent; color: var(--ink);
+    font-family: inherit; font-size: 19px; padding: 17px 44px 17px 52px; -webkit-appearance: none; appearance: none;
+  }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .search input::placeholder { color: #98a2ae; }
+  .search .clear { position: absolute; right: 10px; border: none; background: #eef1f4; color: var(--muted); width: 26px; height: 26px;
+    border-radius: 50%; font-size: 16px; line-height: 26px; cursor: pointer; display: none; }
+  .search .f.has .clear { display: block; }
+  .kbd { position: absolute; right: 14px; font-size: 12px; color: var(--faint); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; pointer-events: none; }
+  .f.has .kbd, .f:focus-within .kbd { display: none; }
 
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
-  .card .top { padding: 14px 18px 4px; display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
-  .name { font-size: 18px; font-weight: 700; flex: 1 1 320px; line-height: 1.25; }
-  .name small { display: block; font-size: 13.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
-  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
-  .badge { font-size: 11.5px; font-weight: 700; letter-spacing: .3px; padding: 3px 9px; border-radius: 20px; white-space: nowrap; text-transform: uppercase; border: 1px solid transparent; }
-  .b-c1 { background: var(--c1); color: #fff; }
-  .b-c2 { background: var(--c2-soft); color: var(--c2); border-color: #edcf95; }
-  .b-c3 { background: var(--c3-soft); color: var(--c3); border-color: var(--line); }
-  .b-ongoing { background: var(--navy); color: #fff; }
-  .b-closed { background: #fff; color: var(--muted); border-color: var(--line); }
-  .b-tag { background: #f3e8fd; color: #6b21a8; border-color: #d8b4fe; }
-  .lotans { margin: 8px 18px 2px; padding: 10px 12px; border-radius: 8px; font-size: 15px; font-weight: 600; }
-  .lotans.yes { background: var(--c1-soft); color: var(--c1); border: 1px solid #f0b6b6; }
-  .lotans.no { background: var(--no-soft); color: var(--muted); border: 1px solid var(--line); font-weight: 500; }
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 18px; padding: 10px 18px 12px; }
-  .fact .k { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
-  .fact .v { font-size: 14.5px; margin-top: 1px; }
-  .fact .v span { color: var(--muted); }
-  .fact.wide { grid-column: 1 / -1; }
-  .more { border-top: 1px solid #eef1f5; }
-  .more summary { cursor: pointer; padding: 10px 18px; font-size: 14px; font-weight: 600; color: var(--navy); list-style: none; }
-  .more summary::-webkit-details-marker { display: none; }
-  .more summary::before { content: '\25B8  '; }
-  .more[open] summary::before { content: '\25BE  '; }
-  .more .body { padding: 0 18px 14px; font-size: 14px; color: #3d4652; line-height: 1.5; }
-  .more .body p { margin: 0 0 10px; overflow-wrap: anywhere; }
-  .more .body b { color: var(--ink); }
-  mark { background: #ffe58a; color: inherit; padding: 0 2px; border-radius: 3px; }
-  .links a { color: var(--navy); font-weight: 600; margin-right: 14px; }
-  .news { border-color: #d8b4fe; }
-  .news .top .name { color: #6b21a8; }
-  .news ul { margin: 4px 0 12px; padding: 0 18px 0 36px; font-size: 14.5px; }
-  .news li { margin-bottom: 5px; }
-  .news li a { color: var(--ink); }
-  .news li span { color: var(--muted); font-size: 13px; }
-  .showmore { display: block; margin: 8px auto 0; font-family: inherit; font-size: 15px; padding: 10px 22px; border-radius: 8px;
-    border: 1px solid var(--navy); background: #fff; color: var(--navy); font-weight: 600; cursor: pointer; }
-  .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 15px; line-height: 1.5; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  .chip { font-size: 14px; padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,.35);
+    background: rgba(255,255,255,.08); color: #fff; cursor: pointer; font-weight: 600; transition: background .15s ease; }
+  .chip:hover { background: rgba(255,255,255,.18); }
+  .chip.on { background: #fff; color: var(--navy-ink); border-color: #fff; }
+  .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .chips .sep { width: 1px; height: 22px; background: rgba(255,255,255,.3); margin: 0 4px; }
+  .chips .reset { margin-left: auto; background: none; border: none; color: #fff; opacity: .85; text-decoration: underline; cursor: pointer; font-size: 14px; display: none; }
+  .chips .reset.show { display: inline; }
+
+  /* ---------- live tiles ---------- */
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 18px 0 6px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 13px; box-shadow: var(--shadow-1);
+    text-align: left; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; color: var(--ink); }
+  .tile:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(16,32,56,.08); border-color: #c9d3de; }
+  .tile.static { cursor: default; }
+  .tile.static:hover { transform: none; box-shadow: var(--shadow-1); border-color: var(--line); }
+  .tile.on { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(27,79,138,.14); }
+  .tile .label { font-size: 13px; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+  .tile .num { font-size: 34px; font-weight: 700; line-height: 1.1; margin-top: 6px; letter-spacing: -.5px; }
+  .tile .num.sm { font-size: 24px; margin-top: 10px; }
+  .tile .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+  .d-c1 { background: var(--c1); } .d-c2 { background: var(--c2); } .d-c3 { background: var(--c3); } .d-on { background: var(--navy); } .d-new { background: #2f9e6a; }
+
+  /* ---------- results ---------- */
+  main { padding-bottom: 70px; }
+  .status { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 16px 2px 10px; }
+  .status .count { font-size: 15px; color: var(--ink-2); }
+  .status .count b { color: var(--ink); }
+  .status .asof { font-size: 13px; color: var(--muted); }
+  .group { display: flex; align-items: center; gap: 10px; margin: 22px 2px 10px; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+  .group::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .group span { font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--faint); }
+
+  .verdict { display: flex; gap: 14px; align-items: center; border-radius: var(--radius); padding: 16px 18px; margin: 14px 0 6px; border: 1px solid; }
+  .verdict .ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto; color: #fff; font-weight: 700; font-size: 22px; }
+  .verdict .t { font-size: 19px; font-weight: 700; line-height: 1.2; }
+  .verdict .s { font-size: 14px; margin-top: 3px; opacity: .9; }
+  .verdict.hit { background: var(--c1-soft); border-color: var(--c1-line); color: #7d141d; }
+  .verdict.hit .ic { background: var(--c1); }
+  .verdict.miss { background: var(--ok-soft); border-color: var(--ok-line); color: #155537; }
+  .verdict.miss .ic { background: var(--ok); }
+
+  .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px;
+    box-shadow: var(--shadow-1); overflow: hidden; animation: rise .22s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c3); }
+  .card.c1::before { background: var(--c1); } .card.c2::before { background: var(--c2); }
+  .card.lothit { border-color: var(--c1-line); box-shadow: 0 0 0 3px rgba(180,35,47,.10); }
+  .card .in { padding: 16px 20px 14px 25px; }
+  .head { display: flex; gap: 12px; align-items: flex-start; }
+  .head .titles { flex: 1 1 auto; min-width: 0; }
+  .drug { font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -.1px; }
+  .generic { font-size: 14px; color: var(--muted); margin-top: 1px; }
+  .state { flex: 0 0 auto; font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 20px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .state.on { background: #e8f0fa; color: var(--navy-ink); }
+  .state.on .dot { background: var(--navy); box-shadow: 0 0 0 3px rgba(27,79,138,.18); }
+  .state.off { background: #f1f3f5; color: var(--muted); }
+  .state.off .dot { background: #b4bcc6; }
+  .reason { font-size: 16px; color: var(--ink-2); margin-top: 9px; line-height: 1.4; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 11px; font-size: 14px; color: var(--muted); align-items: center; }
+  .meta b { color: var(--ink-2); font-weight: 600; }
+  .cls { font-size: 12px; font-weight: 700; letter-spacing: .3px; padding: 3px 9px; border-radius: 6px; text-transform: uppercase; }
+  .cls.c1 { background: var(--c1); color: #fff; } .cls.c2 { background: var(--c2-soft); color: #8a5a10; border: 1px solid var(--c2-line); } .cls.c3 { background: var(--c3-soft); color: var(--muted); }
+  .tag { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: #f3ecfb; color: #6b2fa6; }
+  .rnum { font-family: Consolas, 'SF Mono', Menlo, monospace; font-size: 13px; background: #f1f3f5; color: var(--ink-2); border: 1px solid var(--line);
+    border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+  .rnum:hover { background: #e8f0fa; border-color: #c3d5ec; }
+  .rnum.copied { background: var(--ok-soft); border-color: var(--ok-line); color: #155537; }
+  .lotline { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 15px; font-weight: 700; display: flex; gap: 9px; align-items: center; }
+  .lotline.hit { background: var(--c1-soft); color: #7d141d; }
+  .lotline.miss { background: #f4f6f8; color: var(--muted); font-weight: 600; }
+  .lotline .i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 13px; flex: 0 0 auto; }
+  .lotline.hit .i { background: var(--c1); } .lotline.miss .i { background: #aab3bd; }
+
+  details.more { border-top: 1px solid #eef1f4; }
+  details.more summary { cursor: pointer; padding: 10px 20px 10px 25px; font-size: 14px; font-weight: 700; color: var(--navy); list-style: none; display: flex; align-items: center; gap: 8px; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary .chev { transition: transform .15s ease; }
+  details.more[open] summary .chev { transform: rotate(90deg); }
+  .detail { padding: 2px 20px 16px 25px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 9px 16px; font-size: 14.5px; }
+  .detail .k { color: var(--muted); font-weight: 700; font-size: 13px; padding-top: 1px; }
+  .detail .v { color: var(--ink-2); line-height: 1.5; overflow-wrap: anywhere; }
+  .detail a { color: var(--navy); font-weight: 700; margin-right: 16px; }
+  mark { background: #ffe066; color: inherit; padding: 0 3px; border-radius: 4px; }
+
+  .news { border-color: #dcc8f3; }
+  .news::before { background: #8b5cf6; }
+  .news .drug { color: #5b21b6; }
+  .news ul { margin: 10px 0 0; padding: 0 0 0 18px; }
+  .news li { margin-bottom: 6px; font-size: 15px; }
+  .news li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid #d9cdf0; }
+  .news li a:hover { border-bottom-color: #8b5cf6; }
+  .news li span { color: var(--muted); font-size: 13px; margin-left: 4px; }
+
+  .tip { background: var(--card); border: 1px dashed #c9d3de; border-radius: var(--radius); padding: 14px 18px; color: var(--ink-2); font-size: 15px; line-height: 1.55; margin-top: 16px; }
+  .tip b { color: var(--ink); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; font-size: 16px; line-height: 1.6; }
+  .empty .big { font-size: 20px; color: var(--ink-2); font-weight: 700; margin-bottom: 6px; }
+  .showmore { display: block; margin: 14px auto 0; font-size: 15px; padding: 11px 26px; border-radius: 10px;
+    border: 1px solid var(--navy); background: #fff; color: var(--navy); font-weight: 700; cursor: pointer; }
+  .showmore:hover { background: #e8f0fa; }
+  .skel { height: 118px; border-radius: var(--radius); margin-bottom: 12px; background: linear-gradient(90deg, #e8ecf1 0%, #f3f5f8 50%, #e8ecf1 100%); background-size: 200% 100%; animation: sh 1.2s infinite linear; }
+  @keyframes sh { to { background-position: -200% 0; } }
   .err { color: var(--c1); }
-  footer { max-width: 1128px; margin: 0 auto; padding: 0 24px 40px; font-size: 12.5px; color: #78828e; line-height: 1.6; }
+  footer { font-size: 12.5px; color: var(--faint); line-height: 1.6; padding-bottom: 40px; }
 
-  @media (max-width: 720px) {
-    header { padding: 12px 14px; }
-    .searchbar { padding: 10px 12px 8px; }
-    .inputs { grid-template-columns: 1fr; gap: 8px; }
-    .field input { font-size: 17px; padding: 12px 38px 12px 40px; }
-    .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+  @media (max-width: 860px) {
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .search .f.lot { flex-basis: 200px; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 12px; }
+    .hero { top: -64px; padding: 14px 0 12px; }
+    .brand { height: 44px; margin-bottom: 20px; }
+    .brand .logo { width: 38px; height: 38px; }
+    .brand h1 { font-size: 21px; }
+    .brand p { font-size: 13px; }
+    .search { flex-direction: column; }
+    .search .f.lot { flex-basis: auto; border-left: none; border-top: 1px solid var(--line); }
+    .search input { font-size: 17px; padding: 14px 42px 14px 46px; }
+    .search svg { left: 15px; }
+    .kbd { display: none; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; margin: 12px -12px 0; padding: 0 12px 2px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
     .chip { white-space: nowrap; }
-    main { padding: 4px 12px 50px; }
-    .card .top { padding: 12px 14px 2px; }
-    .facts { padding: 8px 14px 10px; grid-template-columns: 1fr 1fr; }
-    .lotans { margin: 8px 14px 2px; }
-    .more summary { padding: 10px 14px; }
-    .more .body { padding: 0 14px 12px; }
-    .name { font-size: 16.5px; flex-basis: 100%; }
-    footer { padding: 0 14px 34px; }
+    .tiles { gap: 10px; }
+    .tiles.searching { display: none; }   /* on a phone, the answer comes first */
+    .tile { padding: 12px; }
+    .tile .num { font-size: 28px; }
+    .tile .num.sm { font-size: 20px; }
+    .card .in { padding: 14px 14px 12px 19px; }
+    .drug { font-size: 18px; }
+    .reason { font-size: 15px; }
+    details.more summary { padding: 10px 14px 10px 19px; }
+    .detail { grid-template-columns: 1fr; gap: 2px 0; padding: 2px 14px 14px 19px; }
+    .detail .v { margin-bottom: 8px; }
+    .verdict .t { font-size: 17px; }
   }
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>Recall Lookup</h1>
-  <p>Every FDA drug recall, searchable. Built for patient calls.</p>
-</div></header>
 
-<div class="searchbar" id="searchbar"><div class="wrap">
-  <div class="inputs">
-    <div class="field" id="qf">
-      <span class="icon">&#9906;</span>
-      <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
-        placeholder="Drug, brand, NDC, company or recall number" aria-label="Search recalls">
-      <button class="clear" type="button" data-for="q" aria-label="Clear search">&times;</button>
+<div class="hero" id="hero">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="rotate(-40 12 12)"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/></g>
+        </svg>
+      </div>
+      <div><h1>Recall Lookup</h1><p>Every FDA drug recall, searchable in seconds. Built for patient calls.</p></div>
     </div>
-    <div class="field" id="lf">
-      <span class="icon">#</span>
-      <input id="lot" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
-        placeholder="Lot number from the bottle" aria-label="Lot number">
-      <button class="clear" type="button" data-for="lot" aria-label="Clear lot number">&times;</button>
+    <div class="search">
+      <div class="f main" id="qf">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
+          placeholder="Drug, brand, NDC, company or recall number" aria-label="Search recalls">
+        <span class="kbd">/</span>
+        <button class="clear" type="button" data-for="q" aria-label="Clear search">&times;</button>
+      </div>
+      <div class="f lot" id="lf">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>
+        <input id="lot" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
+          placeholder="Lot number (optional)" aria-label="Lot number from the bottle">
+        <button class="clear" type="button" data-for="lot" aria-label="Clear lot number">&times;</button>
+      </div>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip" type="button" data-k="status" data-v="ongoing"><span class="dot d-on" style="background:#9cc3f0"></span>Ongoing only</button>
+      <span class="sep"></span>
+      <button class="chip" type="button" data-k="cls" data-v="Class I"><span class="dot d-c1"></span>Class I</button>
+      <button class="chip" type="button" data-k="cls" data-v="Class II"><span class="dot d-c2"></span>Class II</button>
+      <button class="chip" type="button" data-k="cls" data-v="Class III"><span class="dot d-c3"></span>Class III</button>
+      <span class="sep"></span>
+      <button class="chip" type="button" data-k="win" data-v="365">Last 12 months</button>
+      <button class="reset" type="button" id="reset">Clear filters</button>
     </div>
   </div>
-  <div class="chips" id="chips">
-    <button class="chip on" type="button" data-k="status" data-v="all">All statuses</button>
-    <button class="chip" type="button" data-k="status" data-v="ongoing">Ongoing only</button>
-    <span class="sep"></span>
-    <button class="chip" type="button" data-k="cls" data-v="Class I">Class I</button>
-    <button class="chip" type="button" data-k="cls" data-v="Class II">Class II</button>
-    <button class="chip" type="button" data-k="cls" data-v="Class III">Class III</button>
-    <span class="sep"></span>
-    <button class="chip" type="button" data-k="win" data-v="365">Last 12 months</button>
-  </div>
-  <div class="countline" id="count">Loading FDA recall data...</div>
-</div></div>
+</div>
 
-<main>
-  <div id="results"></div>
+<main class="wrap">
+  <div class="tiles" id="tiles"></div>
+  <div class="status"><div class="count" id="count">Loading FDA recall data...</div><div class="asof" id="asof"></div></div>
+  <div id="results"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  <footer>
+    Source: FDA's drug recall Enforcement Report data (openFDA): every drug recall FDA has posted since 2019, refreshed automatically when FDA publishes its weekly update. News stories come from a news watch refreshed every 2 hours and are not official FDA records. Recall class and status definitions are FDA's. This page is for looking up recall facts; questions about whether a patient should keep taking a medication go to a pharmacist. Public data only, no patient information.
+  </footer>
 </main>
-
-<footer>
-  Source: FDA's drug recall Enforcement Report data (openFDA): every drug recall FDA has posted since 2019, refreshed automatically when FDA publishes an update (weekly). News stories come from a news watch refreshed every 2 hours and are not official FDA records. Recall class definitions are FDA's. This page is for looking up recall facts; questions about whether a patient should keep taking a medication go to a pharmacist. Public data only, no patient information.
-</footer>
 
 <script>
 (function () {
   'use strict';
 
   var el = function (id) { return document.getElementById(id); };
-  var PAGE = 40;
-  var DATA = [], NEWS = [], exported = '', loaded = false, liveMode = false;
-  var state = { q: '', lot: '', status: 'all', cls: {}, win: 0, shown: PAGE };
+  var PAGE = 30;
+  var DATA = [], NEWS = [], exported = '', loaded = false, liveMode = false, latestPosted = '';
+  var state = { q: '', lot: '', status: 'all', cls: {}, win: 0, recent: false, shown: PAGE };
 
   // ---------- helpers ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function alnum(s) { return (s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-  function pretty(s) { return s && s.length === 8 ? s.slice(4, 6) + '/' + s.slice(6, 8) + '/' + s.slice(0, 4) : ''; }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function nice(s, year) {
+    if (!s || s.length !== 8) return '';
+    return MON[+s.slice(4, 6) - 1] + ' ' + (+s.slice(6, 8)) + (year === false ? '' : ', ' + s.slice(0, 4));
+  }
   function ago(s) {
     if (!s || s.length !== 8) return '';
     var days = Math.floor((Date.now() - new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))) / 86400000);
@@ -193,6 +293,11 @@
   function safeLink(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
   var decoder = document.createElement('textarea');
   function cleanText(s) { decoder.innerHTML = s || ''; return decoder.value.replace(/\s+/g, ' ').trim(); }
+  function distShort(d) {
+    if (!d) return '';
+    if (/nationwide|throughout the (?:u\.?s|united states)|all 50|across the us/i.test(d)) return 'Nationwide';
+    return d.length > 60 ? d.slice(0, 57) + '...' : d;
+  }
 
   // Tags so an agent can see what kind of product it is at a glance.
   var IV_RE = /intravenous|\binfusion (?:bag|solution|container|set)|for (?:iv |intravenous )?infusion|\bpremix|piggyback|\bin (?:0\.9%\s*)?sodium chloride\b|\bin (?:\d+(?:\.\d+)?%\s*)?dextrose\b|flexible container|viaflex|\biv (?:bag|use|push|solution|fluid|injection)/i;
@@ -200,14 +305,14 @@
   var GLP1_RE = /\b(?:semaglutide|tirzepatide)\b/i, GLP1_BRAND_RE = /ozempic|wegovy|rybelsus|mounjaro|zepbound/i;
 
   var CLASS_MEANING = {
-    'Class I': 'FDA Class I: the most serious level. Use of the product could cause serious health problems or death.',
-    'Class II': 'FDA Class II: use of the product may cause temporary or medically reversible health problems, or the chance of serious harm is remote.',
-    'Class III': 'FDA Class III: use of the product is not likely to cause health problems, but it breaks FDA rules.'
+    'Class I': 'The most serious level. Use of the product could cause serious health problems or death.',
+    'Class II': 'Use of the product may cause temporary or medically reversible health problems, or the chance of serious harm is remote.',
+    'Class III': 'Use of the product is not likely to cause health problems, but it breaks FDA rules.'
   };
   var STATUS_MEANING = {
-    'Ongoing': 'Ongoing: the recall is still in progress.',
-    'Completed': 'Completed: the company says it has finished the recall; FDA has not closed it yet.',
-    'Terminated': 'Terminated: FDA has closed the recall.'
+    'Ongoing': 'Still in progress.',
+    'Completed': 'The company says it has finished the recall; FDA has not closed it yet.',
+    'Terminated': 'FDA has closed the recall.'
   };
 
   // ---------- data ----------
@@ -235,6 +340,7 @@
     }).then(function (d) {
       DATA = d.rows.map(prep);
       exported = d.exported;
+      latestPosted = DATA.length ? DATA[0].posted : '';
       loaded = true;
     }).catch(function () { liveMode = true; });
   }
@@ -273,7 +379,7 @@
     var tokens = q.split(/\s+/).filter(Boolean);
     var ndc = ndcCandidates(state.q);
     var isNum = /^[dfz]-\d{4}-\d{4}$/i.test(q);
-    var minPosted = state.win ? ymdDaysAgo(state.win) : '';
+    var minPosted = state.win ? ymdDaysAgo(state.win) : '', recentCut = ymdDaysAgo(30);
     var clsOn = Object.keys(state.cls).filter(function (k) { return state.cls[k]; });
     var out = [];
     for (var i = 0; i < DATA.length; i++) {
@@ -281,6 +387,7 @@
       if (state.status === 'ongoing' && r.status !== 'Ongoing') continue;
       if (clsOn.length && clsOn.indexOf(r.cls) === -1) continue;
       if (minPosted && r.posted < minPosted) continue;
+      if (state.recent && r.posted < recentCut) continue;
       var score = 0;
       if (q) {
         if (isNum) {
@@ -324,88 +431,130 @@
     var pat = lot.split('').map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('[^A-Za-z0-9]?');
     return safe.replace(new RegExp('(' + pat + ')', 'gi'), '<mark>$1</mark>');
   }
+  var CHEV = '<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';
+  function clsKey(c) { return c === 'Class I' ? 'c1' : c === 'Class II' ? 'c2' : 'c3'; }
 
   function card(r) {
-    var lot = alnum(state.lot);
-    var cls = r.cls === 'Class I' ? 'b-c1' : r.cls === 'Class II' ? 'b-c2' : 'b-c3';
-    var h = '<div class="card"><div class="top"><div class="name">' + esc(r.name) +
-      (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</div><div class="badges">' +
-      (r.cls ? '<span class="badge ' + cls + '">' + esc(r.cls) + '</span>' : '') +
-      '<span class="badge ' + (r.status === 'Ongoing' ? 'b-ongoing' : 'b-closed') + '">' + esc(r.status || 'Status unknown') + '</span>' +
-      r.tags.map(function (t) { return '<span class="badge b-tag">' + esc(t) + '</span>'; }).join('') +
-      '</div></div>';
+    var lot = alnum(state.lot), k = clsKey(r.cls), on = r.status === 'Ongoing';
+    var h = '<div class="card ' + k + (r.lotHit ? ' lothit' : '') + '"><div class="in"><div class="head"><div class="titles">' +
+      '<div class="drug">' + esc(r.name) + '</div>' + (r.sub ? '<div class="generic">' + esc(r.sub) + '</div>' : '') +
+      '</div><div class="state ' + (on ? 'on' : 'off') + '"><span class="dot"></span>' + esc(r.status || 'Status unknown') + '</div></div>' +
+      '<div class="reason">' + esc(r.reason || 'Reason not stated') + '</div>' +
+      '<div class="meta">' + (r.cls ? '<span class="cls ' + k + '">' + esc(r.cls) + '</span>' : '') +
+      r.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') +
+      '<span><b>' + esc(r.firm) + '</b></span>' +
+      '<span>Started ' + esc(nice(r.init)) + ' (' + esc(ago(r.init)) + ')</span>' +
+      (r.dist ? '<span>' + esc(distShort(r.dist)) + '</span>' : '') +
+      '<span class="rnum" data-copy="' + esc(r.num) + '" title="Click to copy">' + esc(r.num) + '</span></div>';
     if (lot.length >= 3) {
       var shown = esc(state.lot.trim().toUpperCase());
       h += r.lotHit
-        ? '<div class="lotans yes">Lot ' + shown + ' is listed in this recall.</div>'
-        : '<div class="lotans no">Lot ' + shown + ' is not in this recall\'s lot list. If unsure, check the full list on the FDA record.</div>';
+        ? '<div class="lotline hit"><span class="i">!</span>Lot ' + shown + ' is part of this recall</div>'
+        : '<div class="lotline miss"><span class="i">&#10003;</span>Lot ' + shown + ' is not on this recall\'s lot list</div>';
     }
-    h += '<div class="facts">' +
-      '<div class="fact wide"><div class="k">Reason</div><div class="v">' + esc(r.reason || 'Not stated') + '</div></div>' +
-      '<div class="fact"><div class="k">Company</div><div class="v">' + esc(r.firm) + '</div></div>' +
-      '<div class="fact"><div class="k">Recall started</div><div class="v">' + esc(pretty(r.init)) + ' <span>(' + esc(ago(r.init)) + ')</span></div></div>' +
-      '<div class="fact"><div class="k">FDA posted</div><div class="v">' + esc(pretty(r.posted)) + '</div></div>' +
-      '<div class="fact"><div class="k">Distributed</div><div class="v">' + esc(r.dist || 'Not stated') + '</div></div>' +
-      '<div class="fact"><div class="k">Recall number</div><div class="v">' + esc(r.num) + '</div></div>' +
-      '</div>';
-    h += '<details class="more"' + (r.lotHit ? ' open' : '') + '><summary>Lots, NDCs and full product details</summary><div class="body">' +
-      '<p><b>Lots:</b> ' + highlightLot(r.lots || 'Not listed', lot) + '</p>' +
-      '<p><b>Product:</b> ' + highlightLot(r.product, lot) + '</p>' +
-      (r.ndcs.length ? '<p><b>NDCs:</b> ' + r.ndcs.map(ndcPretty).join(', ') + '</p>' : '') +
-      '<p>' + esc(CLASS_MEANING[r.cls] || '') + ' ' + esc(STATUS_MEANING[r.status] || '') +
-      (r.term ? ' Closed ' + esc(pretty(r.term)) + '.' : '') + '</p>' +
-      '<p class="links">Recall ' + esc(r.num) + ': <a target="_blank" rel="noopener" href="https://api.fda.gov/drug/enforcement.json?search=recall_number:%22' +
-        encodeURIComponent(r.num) + '%22">FDA record</a><a target="_blank" rel="noopener" href="https://www.accessdata.fda.gov/scripts/ires/index.cfm">FDA Enforcement Report search</a></p>' +
+    h += '</div><details class="more"' + (r.lotHit ? ' open' : '') + '><summary>' + CHEV + 'Lots, NDCs and full details</summary><div class="detail">' +
+      '<div class="k">Lot numbers</div><div class="v">' + highlightLot(r.lots || 'Not listed', lot) + '</div>' +
+      '<div class="k">Product</div><div class="v">' + highlightLot(r.product, lot) + '</div>' +
+      (r.ndcs.length ? '<div class="k">NDCs</div><div class="v">' + r.ndcs.map(ndcPretty).join(', ') + '</div>' : '') +
+      '<div class="k">' + esc(r.cls || 'Class') + '</div><div class="v">' + esc(CLASS_MEANING[r.cls] || 'Not yet classified.') + '</div>' +
+      '<div class="k">' + esc(r.status || 'Status') + '</div><div class="v">' + esc(STATUS_MEANING[r.status] || '') + (r.term ? ' Closed ' + esc(nice(r.term)) + '.' : '') + '</div>' +
+      '<div class="k">Dates</div><div class="v">Recall started ' + esc(nice(r.init)) + '. FDA posted it ' + esc(nice(r.posted)) + '.</div>' +
+      (r.dist ? '<div class="k">Distribution</div><div class="v">' + esc(r.dist) + '</div>' : '') +
+      '<div class="k">FDA</div><div class="v"><a target="_blank" rel="noopener" href="https://api.fda.gov/drug/enforcement.json?search=recall_number:%22' +
+        encodeURIComponent(r.num) + '%22">FDA record</a><a target="_blank" rel="noopener" href="https://www.accessdata.fda.gov/scripts/ires/index.cfm">Enforcement Report search</a></div>' +
       '</div></details></div>';
     return h;
   }
 
   function newsCard(items) {
-    var h = '<div class="card news"><div class="top"><div class="name">In the news: ' + items.length + ' recent ' +
-      (items.length === 1 ? 'story' : 'stories') + '<small>News often comes days or weeks before FDA posts the official recall. Not an official FDA record.</small></div>' +
-      '<div class="badges"><span class="badge b-tag">News</span></div></div><ul>';
+    var h = '<div class="card news"><div class="in"><div class="head"><div class="titles"><div class="drug">In the news: ' + items.length + ' recent ' +
+      (items.length === 1 ? 'story' : 'stories') + '</div><div class="generic">News often comes days or weeks before FDA posts the official recall. Not an official FDA record.</div></div>' +
+      '<div class="state off"><span class="dot" style="background:#8b5cf6"></span>News</div></div><ul>';
     items.slice(0, 6).forEach(function (n) {
       h += '<li>' + (n.link ? '<a target="_blank" rel="noopener" href="' + esc(n.link) + '">' + esc(n.head) + '</a>' : esc(n.head)) +
-        ' <span>' + esc(n.src) + ', ' + esc(pretty(n.date)) + '</span></li>';
+        '<span>' + esc(n.src) + ', ' + esc(nice(n.date, false)) + '</span></li>';
     });
-    return h + '</ul></div>';
+    return h + '</ul></div></div>';
+  }
+
+  function tiles() {
+    var nNew = 0, nC1 = 0, nOn = 0, cut = ymdDaysAgo(30);
+    DATA.forEach(function (r) {
+      if (r.posted >= cut) nNew++;
+      if (r.status === 'Ongoing') { nOn++; if (r.cls === 'Class I') nC1++; }
+    });
+    var c1On = state.status === 'ongoing' && state.cls['Class I'] && !state.cls['Class II'] && !state.cls['Class III'];
+    el('tiles').innerHTML =
+      '<button class="tile' + (state.recent ? ' on' : '') + '" type="button" data-t="new"><div class="label"><span class="dot d-new"></span>Posted in the last 30 days</div>' +
+        '<div class="num">' + nNew + '</div><div class="sub">latest FDA update ' + esc(nice(latestPosted)) + '</div></button>' +
+      '<button class="tile' + (c1On ? ' on' : '') + '" type="button" data-t="c1"><div class="label"><span class="dot d-c1"></span>Class I, ongoing</div>' +
+        '<div class="num">' + nC1 + '</div><div class="sub">the most serious level</div></button>' +
+      '<button class="tile' + (state.status === 'ongoing' && !c1On ? ' on' : '') + '" type="button" data-t="on"><div class="label"><span class="dot d-on"></span>All ongoing recalls</div>' +
+        '<div class="num">' + nOn.toLocaleString() + '</div><div class="sub">still in progress</div></button>' +
+      '<div class="tile static"><div class="label"><span class="dot" style="background:#9aa5b1"></span>FDA data current to</div>' +
+        '<div class="num sm">' + esc(exportedPretty()) + '</div><div class="sub">' + DATA.length.toLocaleString() + ' recalls since 2019</div></div>';
   }
 
   function exportedPretty() {
     if (!exported) return 'unknown';
     var p = exported.split('-');
-    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    return MON[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0];
+  }
+
+  function syncChips() {
+    document.querySelectorAll('.chip').forEach(function (c) {
+      var k = c.getAttribute('data-k'), v = c.getAttribute('data-v');
+      c.classList.toggle('on', k === 'status' ? state.status === v : k === 'cls' ? !!state.cls[v] : !!state.win);
+    });
+    var any = state.status !== 'all' || state.win || state.recent || Object.keys(state.cls).some(function (k) { return state.cls[k]; });
+    el('reset').classList.toggle('show', !!any);
   }
 
   function render() {
     if (liveMode) { renderLive(); return; }
     if (!loaded) return;
+    tiles(); syncChips();
     var results = search();
-    var q = state.q.trim(), lot = state.lot.trim();
-    var browsing = !q && !lot;
-    var total = DATA.length.toLocaleString();
-    var lotHits = results.filter(function (r) { return r.lotHit; }).length;
+    var q = state.q.trim(), lotRaw = state.lot.trim(), lot = alnum(lotRaw);
+    var browsing = !q && !lotRaw;
+    el('tiles').classList.toggle('searching', !browsing);
+    var lotHits = results.filter(function (r) { return r.lotHit; });
     el('count').innerHTML = browsing
-      ? 'Newest first. <b>' + results.length.toLocaleString() + '</b> FDA drug recalls since 2019' +
-        (results.length < DATA.length ? ' (filtered from ' + total + ')' : '') + '. FDA data as of ' + esc(exportedPretty()) + '.'
-      : '<b>' + results.length.toLocaleString() + '</b> matching recall' + (results.length === 1 ? '' : 's') + ' of ' + total +
-        (alnum(lot).length >= 3 ? '. Lot ' + esc(lot.toUpperCase()) + ' is listed in <b>' + lotHits + '</b>' : '') +
-        '. FDA data as of ' + esc(exportedPretty()) + '.';
+      ? (state.recent ? '<b>' + results.length + '</b> recalls FDA posted in the last 30 days'
+        : 'Latest FDA drug recalls, newest first' + (results.length < DATA.length ? ': <b>' + results.length.toLocaleString() + '</b> match the filters' : ''))
+      : '<b>' + results.length.toLocaleString() + '</b> matching recall' + (results.length === 1 ? '' : 's');
+    el('asof').textContent = 'FDA data current to ' + exportedPretty();
+
     var html = '';
-    if (browsing) {
-      html += '<div class="hint"><b>On a call:</b> type the drug name (brand or generic), NDC, or company in the first box. ' +
-        'If the patient has the bottle, put the lot number in the second box to see if that lot is part of the recall. ' +
-        'A lot number on its own works too.</div><div class="section-title">Latest FDA drug recalls</div>';
+    if (lot.length >= 3 && (q || lotRaw)) {
+      var who = q ? ' matching "' + esc(q) + '"' : '';
+      html += lotHits.length
+        ? '<div class="verdict hit"><div class="ic">!</div><div><div class="t">Lot ' + esc(lotRaw.toUpperCase()) + ' is part of ' + lotHits.length + ' recall' + (lotHits.length === 1 ? '' : 's') + who + '</div>' +
+          '<div class="s">Shown first below. Check the drug and strength match the patient\'s bottle.</div></div></div>'
+        : '<div class="verdict miss"><div class="ic">&#10003;</div><div><div class="t">Lot ' + esc(lotRaw.toUpperCase()) + ' is not on any FDA recall' + who + '</div>' +
+          '<div class="s">Based on FDA\'s posted lot lists. A recall FDA has not posted yet will not show here.</div></div></div>';
     }
     var news = newsFor();
     if (news.length) html += newsCard(news);
     if (!results.length) {
-      html += '<div class="empty">' + (news.length ? 'No FDA recall record matches yet' : 'No FDA drug recall matches') +
-        (q ? ' "' + esc(q) + '"' : '') + (lot ? ' with lot ' + esc(lot.toUpperCase()) : '') + '.<br>' +
-        'Try the generic name, fewer words, or clear a filter. Recalls FDA has not posted yet will not show here.</div>';
+      html += '<div class="empty"><div class="big">No FDA drug recall matches' + (q ? ' "' + esc(q) + '"' : '') + '</div>' +
+        'Try the generic name, fewer words, or clear a filter.<br>Recalls FDA has not posted yet will not show here.</div>';
     }
-    results.slice(0, state.shown).forEach(function (r) { html += card(r); });
+    var lastGroup = '';
+    results.slice(0, state.shown).forEach(function (r) {
+      if (browsing && r.posted !== lastGroup) {
+        lastGroup = r.posted;
+        var n = 0; for (var i = 0; i < results.length; i++) if (results[i].posted === r.posted) n++;
+        html += '<div class="group">FDA update of ' + esc(nice(r.posted)) + ' <span>' + n + ' recall' + (n === 1 ? '' : 's') + '</span></div>';
+      }
+      html += card(r);
+    });
     if (results.length > state.shown) html += '<button class="showmore" type="button" id="more">Show ' + Math.min(PAGE, results.length - state.shown) + ' more</button>';
+    if (browsing && !state.recent && state.status === 'all') {
+      html = '<div class="tip"><b>On a call:</b> type the drug (brand or generic), NDC, company or recall number above. ' +
+        'If the patient has the bottle, add the lot number and you will get a straight yes or no. A lot number on its own works too. ' +
+        'Press <b>/</b> to jump to the search box.</div>' + html;
+    }
     el('results').innerHTML = html;
     var more = el('more');
     if (more) more.onclick = function () { state.shown += PAGE; render(); };
@@ -415,6 +564,7 @@
   var liveTimer = null;
   function renderLive() {
     var q = state.q.trim();
+    el('tiles').style.display = 'none';
     el('count').innerHTML = '<span class="err">Could not load the saved copy of FDA\'s data, so searches go straight to FDA (slower, name or recall number only).</span>';
     clearTimeout(liveTimer);
     if (!q) { el('results').innerHTML = '<div class="empty">Type a drug name or recall number to search FDA directly.</div>'; return; }
@@ -437,7 +587,7 @@
     }, 450);
   }
 
-  // ---------- inputs, chips, URL ----------
+  // ---------- inputs, chips, tiles, URL ----------
   var timer = null;
   function onInput() {
     state.q = el('q').value; state.lot = el('lot').value; state.shown = PAGE;
@@ -452,6 +602,7 @@
     if (state.lot.trim()) p.set('lot', state.lot.trim());
     try { history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '')); } catch (e) {}
   }
+  function resetFilters() { state.status = 'all'; state.cls = {}; state.win = 0; state.recent = false; }
   el('q').addEventListener('input', onInput);
   el('lot').addEventListener('input', onInput);
   document.querySelectorAll('.clear').forEach(function (b) {
@@ -459,22 +610,44 @@
   });
   el('chips').addEventListener('click', function (e) {
     var b = e.target.closest('.chip');
+    if (e.target.id === 'reset') { resetFilters(); state.shown = PAGE; render(); return; }
     if (!b) return;
     var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
-    if (k === 'status') {
-      state.status = v;
-      document.querySelectorAll('.chip[data-k=status]').forEach(function (c) { c.classList.toggle('on', c === b); });
-    } else if (k === 'cls') {
-      state.cls[v] = !state.cls[v];
-      b.classList.toggle('on', state.cls[v]);
-    } else if (k === 'win') {
-      state.win = state.win ? 0 : +v;
-      b.classList.toggle('on', !!state.win);
-    }
+    if (k === 'status') state.status = state.status === v ? 'all' : v;
+    else if (k === 'cls') state.cls[v] = !state.cls[v];
+    else if (k === 'win') state.win = state.win ? 0 : +v;
+    state.recent = false;
     state.shown = PAGE;
     render();
   });
-  window.addEventListener('scroll', function () { el('searchbar').classList.toggle('scrolled', window.scrollY > 4); }, { passive: true });
+  el('tiles').addEventListener('click', function (e) {
+    var t = e.target.closest('.tile[data-t]');
+    if (!t) return;
+    var which = t.getAttribute('data-t'), wasOn = t.classList.contains('on');
+    resetFilters();
+    if (!wasOn) {
+      if (which === 'new') state.recent = true;
+      if (which === 'c1') { state.status = 'ongoing'; state.cls = { 'Class I': true }; }
+      if (which === 'on') state.status = 'ongoing';
+    }
+    state.shown = PAGE;
+    render();
+    el('count').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  el('results').addEventListener('click', function (e) {
+    var n = e.target.closest('.rnum[data-copy]');
+    if (!n) return;
+    var text = n.getAttribute('data-copy');
+    var done = function () { n.classList.add('copied'); n.textContent = 'Copied'; setTimeout(function () { n.classList.remove('copied'); n.textContent = text; }, 1300); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+  });
+  document.addEventListener('keydown', function (e) {
+    var typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+    if (e.key === '/' && !typing) { e.preventDefault(); el('q').focus(); el('q').select(); }
+    if (e.key === 'Escape' && typing) {
+      document.activeElement.value = ''; onInput();
+    }
+  });
 
   var params = new URLSearchParams(location.search);
   el('q').value = params.get('q') || '';
