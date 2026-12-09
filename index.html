@@ -26,7 +26,7 @@
   }
   header h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .2px; }
   header p { margin: 3px 0 0; font-size: 13px; opacity: .82; }
-  main { max-width: 940px; margin: 0 auto; padding: 20px 24px 70px; }
+  main { max-width: 1340px; margin: 0 auto; padding: 20px 24px 70px; }
 
   /* ---- the verdict banner: the 3-second read ---- */
   .verdict {
@@ -141,6 +141,34 @@
     padding: 4px 2px 10px;
   }
   details.reviewed .card { opacity: .72; }
+
+  /* ---- board on the left, other FDA recalls in a panel on the right ---- */
+  .board { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+  .others {
+    position: sticky; top: 12px;
+    max-height: calc(100vh - 24px); overflow-y: auto;
+    background: #fff; border: 1px solid #d8dee6; border-radius: 10px;
+  }
+  .others details.other { margin: 0; }
+  .others details.other summary {
+    position: sticky; top: 0; z-index: 1;
+    background: #fff; color: #1B4F8A;
+    padding: 12px 14px; border-bottom: 1px solid #eef1f5;
+  }
+  .others .panel-body { padding: 10px 10px 4px; }
+  .others .card { margin-bottom: 8px; }
+  .others .card .row { padding: 10px 12px; gap: 6px; }
+  .others .drug { font-size: 15px; }
+  .others .when { width: 100%; order: 4; font-size: 12.5px; }
+  .others .why { order: 5; font-size: 13px; margin: 0; }
+  .others .src { order: 5; font-size: 12px; margin: 0; }
+  .others .toggle { order: 6; }
+  .others button.gotit, .others button.copyb { order: 7; margin-left: 0; margin-right: 6px; padding: 3px 11px; font-size: 12.5px; }
+  .others .details { padding: 0 12px 10px; font-size: 12.5px; }
+  @media (max-width: 1100px) {
+    .board { grid-template-columns: minmax(0, 1fr); }
+    .others { position: static; max-height: none; overflow: visible; }
+  }
   .details {
     display: none;
     padding: 0 18px 14px;
@@ -185,7 +213,7 @@
     border: 1px solid #d8dee6; border-radius: 6px; background: #fff;
   }
   footer {
-    max-width: 940px; margin: 0 auto;
+    max-width: 1340px; margin: 0 auto;
     padding: 0 24px 40px; font-size: 12.5px; color: #78828e; line-height: 1.6;
   }
   .err { color: #a3172a; }
@@ -234,14 +262,19 @@
     <span class="meta" id="meta"></span>
   </div>
 
+  <div class="board">
+  <div class="mainboard">
   <div id="results"></div>
 
   <details class="setup">
     <summary>Medications being watched</summary>
-    <p class="hint">One per line, brand and generic on separate lines. These drugs drive the banner and alerts; every other FDA drug recall still shows below the board, under Other FDA drug recalls. This is a list of drugs patients call about, not a list of what we stock. Leaving a drug on here after we stop carrying it is the right call: the levothyroxine recall generated calls from patients we had not filled in months. IV and infusion products and compounded medications are left off automatically; self-injected pens, autoinjectors, and prefilled syringes stay on.</p>
+    <p class="hint">One per line, brand and generic on separate lines. These drugs drive the banner and alerts; every other FDA drug recall still shows in the Other FDA drug recalls panel beside the board (below it on a phone). This is a list of drugs patients call about, not a list of what we stock. Leaving a drug on here after we stop carrying it is the right call: the levothyroxine recall generated calls from patients we had not filled in months. IV and infusion products and compounded medications are left off automatically; self-injected pens, autoinjectors, and prefilled syringes stay on.</p>
     <textarea id="watchlist" spellcheck="false"></textarea>
     <p class="hint">Saved in this browser on this computer. <button class="toggle" id="resetBtn" type="button">Reset to the default list</button></p>
   </details>
+  </div>
+  <aside class="others" id="others" style="display:none"></aside>
+  </div>
 </main>
 
 <footer>
@@ -313,6 +346,7 @@
   var el = function (id) { return document.getElementById(id); };
   var recalls = [], seen = load(LS_SEEN, {});
   var notified = load(LS_NOTIFIED, {});
+  var otherOpen = null;
   var lastFailed = 0, fdaDown = false, hiddenIV = 0, hiddenComp = 0;
   var newsUpdated = null, newsLoaded = false;
 
@@ -658,7 +692,7 @@
     // show, because they matter most exactly when FDA is unreachable.
     if (otherNew) {
       el('vsub').textContent += ' Plus ' + otherNew + ' new FDA recall' + (otherNew === 1 ? '' : 's') +
-        ' for drugs not on the watch list, below.';
+        ' for drugs not on the watch list, in the Other panel.';
     }
     if (fdaDown) {
       verdict('loud', 'Could not reach FDA', recalls.length
@@ -694,7 +728,12 @@
       box.appendChild(det);
     }
 
-    // Every other FDA drug recall, so nothing FDA posted is left off.
+    // Every other FDA drug recall, so nothing FDA posted is left off. It sits
+    // in its own panel to the right of the board (below it on narrow screens),
+    // open by default on a wide screen and remembering if someone closes it.
+    var panel = el('others');
+    panel.innerHTML = '';
+    panel.style.display = others.length ? '' : 'none';
     if (others.length) {
       others.sort(function (a, b) {
         var an = isNew(a) ? 0 : 1, bn = isNew(b) ? 0 : 1;
@@ -702,25 +741,30 @@
       });
       var od = document.createElement('details');
       od.className = 'reviewed other';
+      od.open = otherOpen === null ? window.matchMedia('(min-width: 1101px)').matches : otherOpen;
+      od.addEventListener('toggle', function () { otherOpen = od.open; });
+      var body = document.createElement('div');
+      body.className = 'panel-body';
       var os = document.createElement('summary');
       os.textContent = 'Other FDA drug recalls, not on the watch list (' +
         (otherNew ? otherNew + ' new, ' : '') + others.length + ' total)';
       od.appendChild(os);
+      od.appendChild(body);
       if (otherNew) {
         var all = document.createElement('button');
         all.className = 'copyb';
         all.type = 'button';
-        all.style.margin = '0 0 12px';
+        all.style.margin = '2px 0 10px';
         all.textContent = 'Mark these seen';
         all.addEventListener('click', function () {
           others.forEach(function (r) { markSeen(r, true); });
           save(LS_SEEN, seen);
           render();
         });
-        od.appendChild(all);
+        body.appendChild(all);
       }
-      others.forEach(function (r, i) { od.appendChild(cardFor(r, 'o' + i)); });
-      box.appendChild(od);
+      others.forEach(function (r, i) { body.appendChild(cardFor(r, 'o' + i)); });
+      panel.appendChild(od);
     }
   }
 
