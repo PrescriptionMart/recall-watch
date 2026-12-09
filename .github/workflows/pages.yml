@@ -31,6 +31,9 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           timeout: 600000
+      - name: Wait before retrying
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 120
       - name: Retry deploy once if Pages was slow
         if: steps.deployment.outcome == 'failure'
         id: deployment_retry

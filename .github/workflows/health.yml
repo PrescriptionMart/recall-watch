@@ -1,0 +1,49 @@
+name: Daily health check
+
+# Every morning before the pharmacy opens, run the live page end to end
+# against real FDA data. If anything is wrong, open an issue in this repo
+# (GitHub emails everyone watching the repo); when it recovers, close it.
+
+on:
+  schedule:
+    - cron: '37 12 * * *'   # 6:37 am Central standard time, 7:37 am daylight time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the browser driver
+        run: npm install --no-save --no-audit --no-fund playwright-core@1.65.2
+      - name: Run the health check
+        id: check
+        continue-on-error: true
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node .github/scripts/health_check.js
+      - name: Open or update the alert issue
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create health-check --color B60205 --description "Raised by the daily health check" --force
+          n=$(gh issue list --label health-check --state open --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file health-report.md
+          else
+            gh issue create --title "Recall Watch needs attention" --label health-check --body-file health-report.md
+          fi
+          exit 1
+      - name: Close the alert issue once healthy
+        if: steps.check.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label health-check --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Health check passed again on $(date -u '+%b %d, %H:%M UTC'). Back to normal."
+          done

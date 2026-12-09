@@ -320,8 +320,10 @@
   // the board: our patients do not get them from us and do not call about
   // them. Self-injected products (pens, autoinjectors, prefilled syringes)
   // stay, because those patients do call. Deliberately narrow: only an
-  // explicit IV or infusion signal excludes a recall.
-  var IV_RE = /intravenous|\binfusion|\binfuse|\bpremix|piggyback|\bin (?:0\.9%\s*)?sodium chloride\b|\bin (?:\d+(?:\.\d+)?%\s*)?dextrose\b|flexible container|viaflex|\biv (?:bag|use|push|solution|fluid)/i;
+  // explicit IV or infusion signal excludes a recall. "Infusion" alone is
+  // not enough: it also appears in company names (Carolina Infusion LLC
+  // compounds self-injected GLP-1 syringes), so it must describe the product.
+  var IV_RE = /intravenous|\binfusion (?:bag|solution|container|set)|for (?:iv |intravenous )?infusion|\bpremix|piggyback|\bin (?:0\.9%\s*)?sodium chloride\b|\bin (?:\d+(?:\.\d+)?%\s*)?dextrose\b|flexible container|viaflex|\biv (?:bag|use|push|solution|fluid)/i;
   var IV_CAPS_RE = /\bI\.?V\.?\b/;
   var SELF_INJECT_RE = /\bpens?\b|auto-?injector|pre-?filled (?:pen|syringe)|kwikpen|flextouch|solostar|sensoready|sureclick/i;
   function isIVorInfusion(text) {

@@ -2,7 +2,9 @@ name: Fetch FDA early alerts
 
 on:
   schedule:
-    - cron: '17 */4 * * *'
+    # Every 2 hours. GitHub skips scheduled runs when busy (runs set for every
+    # 4 hours were landing about every 9), so ask twice as often.
+    - cron: '17 */2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -37,20 +39,37 @@ jobs:
           else
             echo "changed=no" >> "$GITHUB_OUTPUT"
           fi
-      - if: steps.commit.outputs.changed == 'yes'
+      # Publish when the news changed, and also when the live site is behind
+      # the repo, so a publish that failed on an earlier run fixes itself.
+      - name: Decide whether to publish
+        id: decide
+        run: |
+          live=$(curl -sS --max-time 30 "https://prescriptionmart.github.io/recall-watch/alerts.json?t=$(date +%s)" | python3 -c "import sys,json;print(json.load(sys.stdin)['updated'])" 2>/dev/null || echo unknown)
+          repo=$(python3 -c "import json;print(json.load(open('alerts.json'))['updated'])")
+          if [ "${{ steps.commit.outputs.changed }}" = "yes" ] || [ "$live" != "$repo" ]; then
+            echo "deploy=yes" >> "$GITHUB_OUTPUT"; echo "publishing (live: $live, repo: $repo)"
+          else
+            echo "deploy=no" >> "$GITHUB_OUTPUT"; echo "live site already current"
+          fi
+      - if: steps.decide.outputs.deploy == 'yes'
         uses: actions/configure-pages@v6
-      - if: steps.commit.outputs.changed == 'yes'
+      - if: steps.decide.outputs.deploy == 'yes'
         uses: actions/upload-pages-artifact@v5
         with:
           path: .
-      - if: steps.commit.outputs.changed == 'yes'
+      - if: steps.decide.outputs.deploy == 'yes'
         id: deployment
         continue-on-error: true
         uses: actions/deploy-pages@v5
         with:
           timeout: 600000
+      # GitHub's publishing service hiccups for a minute at a time; an instant
+      # retry hits the same hiccup, so wait first.
+      - name: Wait before retrying
+        if: steps.decide.outputs.deploy == 'yes' && steps.deployment.outcome == 'failure'
+        run: sleep 120
       - name: Retry deploy once if Pages was slow
-        if: steps.commit.outputs.changed == 'yes' && steps.deployment.outcome == 'failure'
+        if: steps.decide.outputs.deploy == 'yes' && steps.deployment.outcome == 'failure'
         id: deployment_retry
         uses: actions/deploy-pages@v5
         with:
