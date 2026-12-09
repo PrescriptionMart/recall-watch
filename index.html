@@ -238,14 +238,14 @@
 
   <details class="setup">
     <summary>Medications being watched</summary>
-    <p class="hint">One per line, brand and generic on separate lines. This is a list of drugs patients call about, not a list of what we stock. Leaving a drug on here after we stop carrying it is the right call: the levothyroxine recall generated calls from patients we had not filled in months. IV and infusion products and compounded medications are left off automatically; self-injected pens, autoinjectors, and prefilled syringes stay on.</p>
+    <p class="hint">One per line, brand and generic on separate lines. These drugs drive the banner and alerts; every other FDA drug recall still shows below the board, under Other FDA drug recalls. This is a list of drugs patients call about, not a list of what we stock. Leaving a drug on here after we stop carrying it is the right call: the levothyroxine recall generated calls from patients we had not filled in months. IV and infusion products and compounded medications are left off automatically; self-injected pens, autoinjectors, and prefilled syringes stay on.</p>
     <textarea id="watchlist" spellcheck="false"></textarea>
     <p class="hint">Saved in this browser on this computer. <button class="toggle" id="resetBtn" type="button">Reset to the default list</button></p>
   </details>
 </main>
 
 <footer>
-  Source: FDA openFDA drug enforcement database plus a news watch for FDA drug recall coverage, refreshed every 4 hours. Public data only, no patient information. Early alerts are news stories matched to the watch list before FDA posts its classified entry; once that entry appears, it replaces the news card. IV and infusion products and compounded medications are excluded. Call volume ratings are a rough guide based on how widely a drug is prescribed, not on our dispensing data. Confirm any recall on fda.gov before acting on it, and send clinical questions to a pharmacist.
+  Source: every drug recall in FDA's openFDA enforcement database, plus a news watch for FDA drug recall coverage, refreshed every 4 hours. Public data only, no patient information. Early alerts are news stories matched to the watch list before FDA posts its classified entry; once that entry appears, it replaces the news card. IV and infusion products and compounded medications are excluded. Call volume ratings are a rough guide based on how widely a drug is prescribed, not on our dispensing data. Confirm any recall on fda.gov before acting on it, and send clinical questions to a pharmacist.
 </footer>
 
 <script>
@@ -253,7 +253,7 @@
   'use strict';
 
   var LS_LIST = 'pmRecallList2', LS_SEEN = 'pmRecallSeen2', LS_LAST = 'pmRecallLast2';
-  var LS_NOTIF = 'pmRecallNotif2', LS_NOTIFIED = 'pmRecallNotified2';
+  var LS_NOTIF = 'pmRecallNotif2', LS_NOTIFIED = 'pmRecallNotified2', LS_OTHER_BASE = 'pmRecallOtherBase';
   var RECHECK_MS = 4 * 3600 * 1000;   // recheck every 4 hours while the page is open
   var STALE_MS = 3600 * 1000;         // recheck on return if the last check is over an hour old
 
@@ -424,22 +424,13 @@
     return Math.round(days / 30) + ' months ago';
   }
 
-  // Batch drugs into few requests. One request per drug would burn FDA's
-  // daily limit within a handful of page loads.
-  function batches(list, size) {
-    var out = [];
-    for (var i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
-    return out;
-  }
 
-  // Newest first, and page past FDA's 100-record cap (up to 300) so a busy
-  // stretch never silently drops the most recent recalls.
-  function fetchBatch(group, from, to, skip, acc) {
+  // Every FDA drug recall posted in the window, newest first. One request
+  // covers it (about 14 a week); pages on if FDA ever posts more than 1,000.
+  function fetchAll(from, to, skip, acc) {
     skip = skip || 0; acc = acc || [];
-    var q = group.map(function (t) { return 'product_description:"' + t + '"'; }).join('+OR+');
-    var url = 'https://api.fda.gov/drug/enforcement.json?search=(' + q +
-      ')+AND+report_date:[' + from + '+TO+' + to + ']&sort=report_date:desc&limit=100' +
-      (skip ? '&skip=' + skip : '');
+    var url = 'https://api.fda.gov/drug/enforcement.json?search=report_date:[' + from + '+TO+' + to +
+      ']&sort=report_date:desc&limit=1000' + (skip ? '&skip=' + skip : '');
     return fetch(url, { cache: 'no-store' }).then(function (r) {
       if (r.status === 404) return { results: [] };
       if (r.status === 429) throw new Error('FDA is rate limiting, try again in a minute');
@@ -449,27 +440,27 @@
       var rows = (d && d.results) || [];
       acc = acc.concat(rows);
       var total = d && d.meta && d.meta.results && d.meta.results.total;
-      if (rows.length === 100 && total > skip + 100 && skip < 200) {
-        return fetchBatch(group, from, to, skip + 100, acc);
-      }
+      if (rows.length === 1000 && total > skip + 1000 && skip < 4000) return fetchAll(from, to, skip + 1000, acc);
       return acc;
     });
+  }
+
+  // A short name for a recall that is not on the watch list.
+  function drugLabel(desc) {
+    var t = cleanText(desc).split(/[,(;]| USP\b| for /i)[0].trim();
+    var w = t.split(/\s+/).slice(0, 6).join(' ');
+    return (w.length > 48 ? w.slice(0, 48) + '...' : w).toLowerCase() || 'unnamed product';
   }
 
   function check() {
     if (el('checkBtn').disabled) return; // a check is already running
     var list = terms();
-    if (!list.length) {
-      verdict('busy', 'No medications on the list', 'Open the list below and add some.');
-      return;
-    }
     el('checkBtn').disabled = true;
-    verdict('busy', 'Checking FDA...', 'Looking at ' + list.length + ' medications.');
+    verdict('busy', 'Checking FDA...', 'Pulling every FDA drug recall from the last 6 months.');
 
     var days = 180, end = new Date();
     var from = ymd(new Date(end.getTime() - days * 86400000)), to = ymd(end);
     var found = {}, early = [], failed = 0, hidden = {}, hiddenC = {};
-    var groups = batches(list, 15);
     var ms = matchers(list);
 
     // Early alerts: news coverage of FDA drug recalls, fetched every 4 hours
@@ -519,20 +510,18 @@
       });
     }).catch(function () {});
 
-    var jobs = groups.map(function (group) {
-      var gm = matchers(group);
-      return fetchBatch(group, from, to).then(function (rows) {
+    var jobs = [fetchAll(from, to).then(function (rows) {
         rows.forEach(function (r) {
           var desc = r.product_description || '';
-          var hits = hitsIn(gm, desc);
+          var hits = hitsIn(ms, desc);
           var key = r.recall_number || (r.recalling_firm + '|' + desc.slice(0, 50));
           if (isIVorInfusion(desc)) { hidden[key] = true; return; }
           if (isCompounded(desc + ' ' + (r.recalling_firm || ''))) { hiddenC[key] = true; return; }
           if (!found[key]) {
             found[key] = {
-              key: key, label: hits.length ? hits.join(', ') : desc.slice(0, 40),
-              hits: hits,
-              tier: tierOf(hits.length ? hits.join(' ') : desc),
+              key: key, label: hits.length ? hits.join(', ') : drugLabel(desc),
+              hits: hits, other: !hits.length, posted: r.report_date || '',
+              tier: hits.length ? tierOf(hits.join(' ')) : 'light',
               cls: r.classification || '',
               reason: r.reason_for_recall || 'Reason not stated',
               rows: [['Product', desc], ['Firm', r.recalling_firm || 'Unknown'],
@@ -553,12 +542,11 @@
             });
           }
         });
-      }).catch(function () { failed++; });
-    });
+      }).catch(function () { failed++; })];
     jobs.push(earlyJob);
 
     Promise.all(jobs).then(function () {
-      fdaDown = failed === groups.length;
+      fdaDown = failed > 0;
       lastFailed = failed;
       hiddenIV = Object.keys(hidden).length;
       hiddenComp = Object.keys(hiddenC).length;
@@ -576,6 +564,16 @@
       });
 
       recalls = classified.concat(waves.map(earlyCard));
+
+      // The first time this browser sees recalls outside the watch list, mark
+      // the ones FDA posted over two weeks ago as already seen, so "new"
+      // means new rather than six months of backlog.
+      if (!fdaDown && !load(LS_OTHER_BASE, false)) {
+        var cutoff = ymd(new Date(Date.now() - 14 * 86400000));
+        recalls.forEach(function (r) { if (r.other && r.posted && r.posted < cutoff) markSeen(r, true); });
+        save(LS_SEEN, seen);
+        save(LS_OTHER_BASE, true);
+      }
       recalls.sort(function (a, b) {
         var an = isNew(a) ? 0 : 1, bn = isNew(b) ? 0 : 1;
         if (an !== bn) return an - bn;
@@ -633,14 +631,17 @@
   }
 
   function render() {
-    var fresh = recalls.filter(isNew);
+    var main = recalls.filter(function (r) { return !r.other; });
+    var others = recalls.filter(function (r) { return r.other; });
+    var otherNew = others.filter(isNew).length;
+    var fresh = main.filter(isNew);
     var loud = fresh.filter(function (r) { return r.tier === 'heavy'; });
     var spec = fresh.filter(function (r) { return r.tier === 'spec'; });
 
-    if (!recalls.length) {
+    if (!main.length) {
       verdict('calm', 'Nothing to worry about', 'No recalls on the watch list in the last 6 months.');
     } else if (!fresh.length) {
-      verdict('calm', 'Nothing new', recalls.length + ' recall' + (recalls.length === 1 ? '' : 's') +
+      verdict('calm', 'Nothing new', main.length + ' watched recall' + (main.length === 1 ? '' : 's') +
         ' still on the board, all already reviewed.');
     } else if (loud.length) {
       verdict('loud', 'Heads up: ' + namesOf(loud),
@@ -655,6 +656,10 @@
     }
     // Never let a dead connection look like an all-clear. News alerts still
     // show, because they matter most exactly when FDA is unreachable.
+    if (otherNew) {
+      el('vsub').textContent += ' Plus ' + otherNew + ' new FDA recall' + (otherNew === 1 ? '' : 's') +
+        ' for drugs not on the watch list, below.';
+    }
     if (fdaDown) {
       verdict('loud', 'Could not reach FDA', recalls.length
         ? 'This is not an all-clear. News alerts below still loaded, but the FDA database check did not run. Press Check again in a minute.'
@@ -665,8 +670,8 @@
 
     var box = el('results');
     box.innerHTML = '';
-    var freshList = recalls.filter(isNew);
-    var seenList = recalls.filter(function (r) { return !isNew(r); });
+    var freshList = main.filter(isNew);
+    var seenList = main.filter(function (r) { return !isNew(r); });
     freshList.forEach(function (r, i) { box.appendChild(cardFor(r, 'f' + i)); });
     if (seenList.length) {
       var det = document.createElement('details');
@@ -687,6 +692,35 @@
       det.appendChild(back);
       seenList.forEach(function (r, i) { det.appendChild(cardFor(r, 's' + i)); });
       box.appendChild(det);
+    }
+
+    // Every other FDA drug recall, so nothing FDA posted is left off.
+    if (others.length) {
+      others.sort(function (a, b) {
+        var an = isNew(a) ? 0 : 1, bn = isNew(b) ? 0 : 1;
+        return an !== bn ? an - bn : (b.posted || '').localeCompare(a.posted || '');
+      });
+      var od = document.createElement('details');
+      od.className = 'reviewed other';
+      var os = document.createElement('summary');
+      os.textContent = 'Other FDA drug recalls, not on the watch list (' +
+        (otherNew ? otherNew + ' new, ' : '') + others.length + ' total)';
+      od.appendChild(os);
+      if (otherNew) {
+        var all = document.createElement('button');
+        all.className = 'copyb';
+        all.type = 'button';
+        all.style.margin = '0 0 12px';
+        all.textContent = 'Mark these seen';
+        all.addEventListener('click', function () {
+          others.forEach(function (r) { markSeen(r, true); });
+          save(LS_SEEN, seen);
+          render();
+        });
+        od.appendChild(all);
+      }
+      others.forEach(function (r, i) { od.appendChild(cardFor(r, 'o' + i)); });
+      box.appendChild(od);
     }
   }
 
@@ -742,7 +776,7 @@
   function maybeNotify() {
     if (!('Notification' in window) || Notification.permission !== 'granted' || !notifWanted()) return;
     var fresh = recalls.filter(function (r) {
-      return isNew(r) && !keysOf(r).some(function (k) { return notified[k]; });
+      return !r.other && isNew(r) && !keysOf(r).some(function (k) { return notified[k]; });
     });
     if (!fresh.length) return;
     fresh.forEach(function (r) { keysOf(r).forEach(function (k) { notified[k] = true; }); });
@@ -777,7 +811,8 @@
     row.appendChild(name);
 
     if (isNew(r)) row.appendChild(pill('newp', 'New'));
-    row.appendChild(pill(r.tier === 'heavy' ? 'heavy' : (r.tier === 'spec' ? 'spec' : 'light'), tierLabel(r.tier)));
+    row.appendChild(pill(r.tier === 'heavy' ? 'heavy' : (r.tier === 'spec' ? 'spec' : 'light'),
+      r.other ? 'Not on watch list' : tierLabel(r.tier)));
     if (r.earlyAlert) {
       row.appendChild(pill('early', 'Early alert'));
     } else if (r.cls) {

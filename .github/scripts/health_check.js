@@ -52,18 +52,16 @@ async function get(url, attempts = 3) {
 const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
 const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))) / 86400000;
 
-// Same query the page makes: 15 drugs per request, newest first, paged to 300.
-async function fdaBatch(group, from, to) {
-  const q = group.map(t => 'product_description:"' + t + '"').join('+OR+');
+// Same query the page makes: every drug recall posted in the window.
+async function fdaAll(from, to) {
   let out = [];
-  for (let skip = 0; skip <= 200; skip += 100) {
-    const r = await get(FDA + '?search=(' + encodeURIComponent(q).replace(/%2B/g, '+') +
-      ')+AND+report_date:[' + from + '+TO+' + to + ']&sort=report_date:desc&limit=100' + (skip ? '&skip=' + skip : ''));
+  for (let skip = 0; skip <= 4000; skip += 1000) {
+    const r = await get(FDA + '?search=report_date:[' + from + '+TO+' + to + ']&sort=report_date:desc&limit=1000' + (skip ? '&skip=' + skip : ''));
     if (r.status === 404) break;
     if (!r.ok) throw new Error('FDA returned HTTP ' + r.status);
     const d = await r.json();
     out = out.concat(d.results || []);
-    if ((d.results || []).length < 100 || d.meta.results.total <= skip + 100) break;
+    if ((d.results || []).length < 1000 || d.meta.results.total <= skip + 1000) break;
   }
   return out;
 }
@@ -154,29 +152,35 @@ async function fdaBatch(group, from, to) {
     const isComp = t => CMP && (CMP.test(t) || (GLP.test(t) && !BRAND.test(t)));
     const end = new Date(), from = ymd(new Date(end - 180 * 86400000)), to = ymd(end);
     const expected = new Map(), hiddenRecs = new Map(), compRecs = new Map();
-    for (let i = 0; i < list.length; i += 15) {
-      for (const r of await fdaBatch(list.slice(i, i + 15), from, to)) {
-        if (!r.recall_number || expected.has(r.recall_number)) continue;
-        if (isIV(r.product_description || '')) { hiddenRecs.set(r.recall_number, r); continue; }
-        if (isComp((r.product_description || '') + ' ' + (r.recalling_firm || ''))) { compRecs.set(r.recall_number, r); continue; }
-        expected.set(r.recall_number, r);
-      }
+    for (const r of await fdaAll(from, to)) {
+      if (!r.recall_number || expected.has(r.recall_number)) continue;
+      if (isIV(r.product_description || '')) { hiddenRecs.set(r.recall_number, r); continue; }
+      if (isComp((r.product_description || '') + ' ' + (r.recalling_firm || ''))) { compRecs.set(r.recall_number, r); continue; }
+      expected.set(r.recall_number, r);
     }
+    const watchRe = list.map(t => new RegExp('(^|[^a-z0-9])' + t.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z0-9])'));
+    const watched = r => watchRe.some(x => x.test((r.product_description || '').toLowerCase()));
     const shownText = (await page.locator('.card .src').allTextContents()).join(' | ');
     const shown = new Set((shownText.match(/recall [A-Z]-\d{4}-\d{4}/g) || []).map(s => s.slice(7)));
     const missing = [...expected.keys()].filter(k => !shown.has(k));
-    rec('Every FDA recall for the watch list is on the board', !missing.length,
-      expected.size + ' recalls expected for ' + list.length + ' watched drugs in the last 180 days, ' +
+    rec('Every FDA drug recall is on the page', !missing.length,
+      expected.size + ' FDA drug recalls in the last 180 days after the IV and compounded filters, ' +
       (expected.size - missing.length) + ' shown' + (missing.length ? '. Missing: ' + missing.slice(0, 10).join(', ') : ''));
-    const newest = [...expected.values()].sort((a, b) => b.report_date.localeCompare(a.report_date))[0];
-    if (newest) rec('Newest watched recall is on the board', shown.has(newest.recall_number),
+    // Watched drugs belong on the main board, not under Other.
+    const mainText = (await page.locator('#results > .card .src, details.reviewed:not(.other) .card .src').allTextContents()).join(' | ');
+    const onMain = new Set((mainText.match(/recall [A-Z]-\d{4}-\d{4}/g) || []).map(s => s.slice(7)));
+    const misplaced = [...expected.values()].filter(r => watched(r) && !onMain.has(r.recall_number));
+    rec('Watch-list recalls are on the main board', !misplaced.length,
+      [...expected.values()].filter(watched).length + ' watch-list recalls' + (misplaced.length ? ', misplaced: ' + misplaced.slice(0, 5).map(r => r.recall_number).join(', ') : ', all on the main board'));
+    const newest = [...expected.values()].filter(watched).sort((a, b) => b.report_date.localeCompare(a.report_date))[0];
+    if (newest) rec('Newest watched recall is on the board', onMain.has(newest.recall_number),
       newest.recall_number + ', ' + newest.product_description.slice(0, 70) + ' (posted ' + newest.report_date + ')');
     const hiddenOnPage = +((meta.match(/(\d+) IV or infusion recall/) || [0, 0])[1]);
     rec('IV and infusion filter count matches', hiddenOnPage >= hiddenRecs.size,
       'page hid ' + hiddenOnPage + ', check counted ' + hiddenRecs.size + ' FDA records (the page also counts hidden news stories)', 'warn');
     // Independent rule: the route or container must say IV, not just a word
     // like "infusion" anywhere (it can be part of a company name).
-    const EXPLICIT = /intravenous|\bi\.?v\.? (?:use|bag|push|solution|infusion|only)|for (?:iv |intravenous )?infusion|infusion (?:bag|solution|container)|premix|piggyback|flexible container|viaflex|galaxy|\bin (?:\d+(?:\.\d+)?%\s*)?(?:dextrose|sodium chloride)/i;
+    const EXPLICIT = /intravenous|\bi\.?v\.? (?:use|bag|push|solution|infusion|injection|only)|\b(?:im|sc) or iv\b|for (?:iv |intravenous )?infusion|infusion (?:bag|solution|container)|premix|piggyback|flexible container|viaflex|galaxy|\bin (?:\d+(?:\.\d+)?%\s*)?(?:dextrose|sodium chloride)/i;
     const doubtful = [...hiddenRecs.values()].filter(r => !EXPLICIT.test(r.product_description));
     rec('Nothing is wrongly hidden by the IV filter', !doubtful.length, doubtful.length
       ? 'hidden without clear IV wording, check these: ' + doubtful.slice(0, 5).map(r => r.recall_number + ' ' + r.product_description.slice(0, 60)).join('; ')
