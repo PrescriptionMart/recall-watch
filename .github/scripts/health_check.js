@@ -132,9 +132,9 @@ const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, 
     await page.goto(SITE + '?hc=' + Date.now());
     await page.waitForFunction(() => /FDA data current to/.test(document.getElementById('asof').textContent) ||
       /straight to FDA/.test(document.getElementById('count').textContent), null, { timeout: 120000 });
-    const asof = await page.textContent('#asof'), tiles = await page.locator('.tile').count();
-    rec('Page loads the saved FDA data without errors', !errors.length && /FDA data current to/.test(asof) && tiles === 4,
-      errors.length ? errors.join('; ') : asof + ', ' + tiles + ' summary tiles');
+    const asof = await page.textContent('#asof'), links = await page.locator('#summary .quick').count();
+    rec('Page loads the saved FDA data without errors', !errors.length && /FDA data current to/.test(asof) && links === 3,
+      errors.length ? errors.join('; ') : asof + ', ' + links + ' summary links');
 
     if (sample) {
       const search = async (q, lot) => {
