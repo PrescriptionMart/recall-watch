@@ -1,7 +1,7 @@
 {
-  "name": "Recall Watch",
+  "name": "Recall Lookup",
   "short_name": "Recalls",
-  "description": "FDA drug recall tracker for the Prescription Mart team",
+  "description": "Searchable FDA drug recalls for Prescription Mart patient calls",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#eef1f5",

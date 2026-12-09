@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Recall Watch - Prescription Mart</title>
+<title>Recall Lookup - Prescription Mart</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B4F8A">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -11,1066 +11,479 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Recalls">
 <style>
+  :root {
+    --navy: #1B4F8A; --navy-soft: #eaf0f7; --ink: #1d2229; --muted: #5c6672; --line: #d8dee6;
+    --bg: #eef1f5; --card: #fff;
+    --c1: #a3172a; --c1-soft: #fdeaea; --c2: #8a5a0b; --c2-soft: #fdf3e0; --c3: #5c6672; --c3-soft: #eef1f5;
+    --no-soft: #f3f4f6;
+  }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
-  body {
-    font-family: Calibri, 'Segoe UI', system-ui, Arial, sans-serif;
-    background: #eef1f5;
-    color: #1d2229;
-    -webkit-font-smoothing: antialiased;
-  }
-  header {
-    background: #1B4F8A;
-    color: #fff;
-    padding: 16px 28px;
-  }
-  header h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .2px; }
-  header p { margin: 3px 0 0; font-size: 13px; opacity: .82; }
-  main { max-width: 1340px; margin: 0 auto; padding: 20px 24px 70px; }
+  body { font-family: Calibri, 'Segoe UI', system-ui, Arial, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  header { background: var(--navy); color: #fff; padding: 14px 24px; }
+  header .wrap { max-width: 1080px; margin: 0 auto; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  header p { margin: 0; font-size: 13.5px; opacity: .85; }
 
-  /* ---- the verdict banner: the 3-second read ---- */
-  .verdict {
-    border-radius: 10px;
-    padding: 20px 24px;
-    margin-bottom: 18px;
-    border: 1px solid transparent;
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    flex-wrap: wrap;
-    transition: background .45s ease, border-color .45s ease, color .45s ease;
+  /* search bar stays pinned while scrolling results */
+  .searchbar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 24px 10px; border-bottom: 1px solid transparent; }
+  .searchbar.scrolled { border-bottom-color: var(--line); box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .searchbar .wrap { max-width: 1080px; margin: 0 auto; }
+  .inputs { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 10px; }
+  .field { position: relative; }
+  .field input {
+    width: 100%; font-family: inherit; font-size: 18px; padding: 13px 40px 13px 44px;
+    border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); outline: none;
+    -webkit-appearance: none; appearance: none;
   }
-  .verdict .vtext { flex: 1; min-width: 260px; }
-  .verdict .vhead { font-size: 23px; font-weight: 700; line-height: 1.2; }
-  .verdict .vsub { font-size: 14.5px; margin-top: 5px; opacity: .9; }
-  .verdict.calm  { background: #e8f3ec; border-color: #b7d8c4; color: #1d5334; }
-  .verdict.some  { background: #fdf3e0; border-color: #edcf95; color: #7a4d08; }
-  .verdict.loud  { background: #fdeaea; border-color: #f0b6b6; color: #8c1420; }
-  .verdict.busy  { background: #eaf0f7; border-color: #bcd0e6; color: #1B4F8A; }
+  .field input::-webkit-search-cancel-button { display: none; }
+  .field input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(27,79,138,.15); }
+  .field .icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; font-weight: 700; pointer-events: none; }
+  .field .clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: none;
+    font-size: 22px; color: var(--muted); cursor: pointer; padding: 4px 8px; display: none; }
+  .field.has .clear { display: block; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .chip { font-family: inherit; font-size: 13.5px; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--line);
+    background: #fff; color: var(--muted); cursor: pointer; font-weight: 600; }
+  .chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .chips .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+  .countline { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+  .countline b { color: var(--ink); }
 
-  .toolbar {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
-  button {
-    font-family: inherit;
-    font-size: 14px;
-    padding: 9px 16px;
-    border-radius: 6px;
-    border: 1px solid #1B4F8A;
-    background: #1B4F8A;
-    color: #fff;
-    cursor: pointer;
-    font-weight: 600;
-  }
-  button.ghost { background: #fff; color: #1B4F8A; font-weight: 500; }
-  button:disabled { opacity: .45; cursor: default; }
-  button:hover:not(:disabled) { filter: brightness(1.08); }
-  .spacer { flex: 1; }
-  .meta { font-size: 13px; color: #5c6672; }
+  main { max-width: 1128px; margin: 0 auto; padding: 6px 24px 70px; }
+  .hint { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 14.5px; color: var(--muted); margin: 6px 0 14px; line-height: 1.5; }
+  .hint b { color: var(--ink); }
+  .section-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin: 14px 2px 8px; }
 
-  /* ---- recall cards ---- */
-  .card {
-    background: #fff;
-    border: 1px solid #d8dee6;
-    border-radius: 10px;
-    margin-bottom: 10px;
-    overflow: hidden;
-    transition: opacity .25s ease, transform .25s ease;
-  }
-  .card.leaving { opacity: 0; transform: translateX(26px); }
-  .card.isnew { border-color: #1B4F8A; box-shadow: 0 1px 5px rgba(27,79,138,.13); }
-  .card .row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 13px 18px;
-    flex-wrap: wrap;
-  }
-  .drug {
-    font-size: 17.5px;
-    font-weight: 700;
-    color: #16202b;
-    text-transform: capitalize;
-  }
-  .when { font-size: 14px; color: #5c6672; white-space: nowrap; }
-  .why { font-size: 14px; color: #3d4652; width: 100%; margin: -4px 0 0; }
-  .src { font-size: 12.5px; color: #5c6672; width: 100%; margin: -6px 0 0; }
-  .src a { color: #1B4F8A; }
-  .pill {
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: .3px;
-    padding: 3px 9px;
-    border-radius: 20px;
-    white-space: nowrap;
-    text-transform: uppercase;
-  }
-  .pill.heavy { background: #fdeaea; color: #a3172a; border: 1px solid #f0b6b6; }
-  .pill.spec  { background: #eef0fb; color: #3d3a9c; border: 1px solid #c3c7ee; }
-  .pill.light { background: #eef1f5; color: #5c6672; border: 1px solid #d8dee6; }
-  .pill.newp  { background: #1B4F8A; color: #fff; }
-  .pill.c1    { background: #a3172a; color: #fff; }
-  .pill.c2    { background: #fdf3e0; color: #7a4d08; border: 1px solid #edcf95; }
-  .pill.c3    { background: #eef1f5; color: #5c6672; border: 1px solid #d8dee6; }
-  .pill.early { background: #f3e8fd; color: #6b21a8; border: 1px solid #d8b4fe; }
-  .toggle {
-    background: none; border: none; color: #1B4F8A;
-    font-size: 13px; cursor: pointer; padding: 0; font-weight: 600;
-  }
-  button.gotit, button.copyb {
-    font-size: 13px;
-    padding: 4px 14px;
-    margin-left: 12px;
-    border: 1px solid #1B4F8A;
-    color: #1B4F8A;
-    background: #fff;
-    border-radius: 20px;
-    font-weight: 600;
-  }
-  button.gotit:hover, button.copyb:hover { background: #eaf0f7; }
-  details.reviewed { margin-top: 20px; }
-  details.reviewed summary {
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 600;
-    color: #5c6672;
-    padding: 4px 2px 10px;
-  }
-  details.reviewed .card { opacity: .72; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+  .card .top { padding: 14px 18px 4px; display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+  .name { font-size: 18px; font-weight: 700; flex: 1 1 320px; line-height: 1.25; }
+  .name small { display: block; font-size: 13.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11.5px; font-weight: 700; letter-spacing: .3px; padding: 3px 9px; border-radius: 20px; white-space: nowrap; text-transform: uppercase; border: 1px solid transparent; }
+  .b-c1 { background: var(--c1); color: #fff; }
+  .b-c2 { background: var(--c2-soft); color: var(--c2); border-color: #edcf95; }
+  .b-c3 { background: var(--c3-soft); color: var(--c3); border-color: var(--line); }
+  .b-ongoing { background: var(--navy); color: #fff; }
+  .b-closed { background: #fff; color: var(--muted); border-color: var(--line); }
+  .b-tag { background: #f3e8fd; color: #6b21a8; border-color: #d8b4fe; }
+  .lotans { margin: 8px 18px 2px; padding: 10px 12px; border-radius: 8px; font-size: 15px; font-weight: 600; }
+  .lotans.yes { background: var(--c1-soft); color: var(--c1); border: 1px solid #f0b6b6; }
+  .lotans.no { background: var(--no-soft); color: var(--muted); border: 1px solid var(--line); font-weight: 500; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 18px; padding: 10px 18px 12px; }
+  .fact .k { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .fact .v { font-size: 14.5px; margin-top: 1px; }
+  .fact .v span { color: var(--muted); }
+  .fact.wide { grid-column: 1 / -1; }
+  .more { border-top: 1px solid #eef1f5; }
+  .more summary { cursor: pointer; padding: 10px 18px; font-size: 14px; font-weight: 600; color: var(--navy); list-style: none; }
+  .more summary::-webkit-details-marker { display: none; }
+  .more summary::before { content: '\25B8  '; }
+  .more[open] summary::before { content: '\25BE  '; }
+  .more .body { padding: 0 18px 14px; font-size: 14px; color: #3d4652; line-height: 1.5; }
+  .more .body p { margin: 0 0 10px; overflow-wrap: anywhere; }
+  .more .body b { color: var(--ink); }
+  mark { background: #ffe58a; color: inherit; padding: 0 2px; border-radius: 3px; }
+  .links a { color: var(--navy); font-weight: 600; margin-right: 14px; }
+  .news { border-color: #d8b4fe; }
+  .news .top .name { color: #6b21a8; }
+  .news ul { margin: 4px 0 12px; padding: 0 18px 0 36px; font-size: 14.5px; }
+  .news li { margin-bottom: 5px; }
+  .news li a { color: var(--ink); }
+  .news li span { color: var(--muted); font-size: 13px; }
+  .showmore { display: block; margin: 8px auto 0; font-family: inherit; font-size: 15px; padding: 10px 22px; border-radius: 8px;
+    border: 1px solid var(--navy); background: #fff; color: var(--navy); font-weight: 600; cursor: pointer; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 15px; line-height: 1.5; }
+  .err { color: var(--c1); }
+  footer { max-width: 1128px; margin: 0 auto; padding: 0 24px 40px; font-size: 12.5px; color: #78828e; line-height: 1.6; }
 
-  /* ---- board on the left, other FDA recalls in a panel on the right ---- */
-  .board { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
-  .others {
-    position: sticky; top: 12px;
-    max-height: calc(100vh - 24px); overflow-y: auto;
-    background: #fff; border: 1px solid #d8dee6; border-radius: 10px;
-  }
-  .others details.other { margin: 0; }
-  .others details.other summary {
-    position: sticky; top: 0; z-index: 1;
-    background: #fff; color: #1B4F8A;
-    padding: 12px 14px; border-bottom: 1px solid #eef1f5;
-  }
-  .others .panel-body { padding: 10px 10px 4px; }
-  .others .card { margin-bottom: 8px; }
-  .others .card .row { padding: 10px 12px; gap: 6px; }
-  .others .drug { font-size: 15px; }
-  .others .when { width: 100%; order: 4; font-size: 12.5px; }
-  .others .why { order: 5; font-size: 13px; margin: 0; }
-  .others .src { order: 5; font-size: 12px; margin: 0; }
-  .others .toggle { order: 6; }
-  .others button.gotit, .others button.copyb { order: 7; margin-left: 0; margin-right: 6px; padding: 3px 11px; font-size: 12.5px; }
-  .others .details { padding: 0 12px 10px; font-size: 12.5px; }
-  @media (max-width: 1100px) {
-    .board { grid-template-columns: minmax(0, 1fr); }
-    .others { position: static; max-height: none; overflow: visible; }
-  }
-  .details {
-    display: none;
-    padding: 0 18px 14px;
-    font-size: 13.5px;
-    color: #4a5460;
-    border-top: 1px solid #eef1f5;
-    margin-top: 2px;
-    padding-top: 11px;
-  }
-  .details.open { display: block; }
-  .details div { margin-bottom: 4px; }
-  .details b { color: #2c353f; }
-
-  /* ---- watch list ---- */
-  details.setup {
-    background: #fff;
-    border: 1px solid #d8dee6;
-    border-radius: 10px;
-    margin-top: 22px;
-    padding: 12px 18px;
-  }
-  details.setup summary {
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 600;
-    color: #1B4F8A;
-  }
-  textarea {
-    width: 100%;
-    min-height: 150px;
-    font-family: Calibri, 'Segoe UI', Arial, sans-serif;
-    font-size: 14px;
-    border: 1px solid #d8dee6;
-    border-radius: 6px;
-    padding: 9px;
-    margin-top: 10px;
-    resize: vertical;
-  }
-  .hint { font-size: 13px; color: #5c6672; margin: 8px 0 2px; line-height: 1.5; }
-  select {
-    font-family: inherit; font-size: 14px; padding: 8px;
-    border: 1px solid #d8dee6; border-radius: 6px; background: #fff;
-  }
-  footer {
-    max-width: 1340px; margin: 0 auto;
-    padding: 0 24px 40px; font-size: 12.5px; color: #78828e; line-height: 1.6;
-  }
-  .err { color: #a3172a; }
-
-  /* phone layout */
-  @media (max-width: 640px) {
-    header { padding: 13px 16px; }
-    header h1 { font-size: 18px; }
-    main { padding: 14px 12px 50px; }
-    .verdict { padding: 16px 18px; margin-bottom: 14px; }
-    .verdict .vhead { font-size: 19px; }
-    .verdict .vsub { font-size: 13.5px; }
-    .toolbar { gap: 8px; }
-    button { padding: 10px 15px; }
-    .meta { width: 100%; }
-    .card .row { padding: 12px 14px; gap: 8px; }
-    .drug { font-size: 16px; }
-    .when { width: 100%; order: 4; font-size: 13px; }
-    .why { order: 5; }
-    .src { order: 5; }
-    .toggle { order: 6; }
-    button.gotit, button.copyb { order: 7; margin-left: 0; margin-right: 8px; padding: 11px 18px; }
+  @media (max-width: 720px) {
+    header { padding: 12px 14px; }
+    .searchbar { padding: 10px 12px 8px; }
+    .inputs { grid-template-columns: 1fr; gap: 8px; }
+    .field input { font-size: 17px; padding: 12px 38px 12px 40px; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+    .chip { white-space: nowrap; }
+    main { padding: 4px 12px 50px; }
+    .card .top { padding: 12px 14px 2px; }
+    .facts { padding: 8px 14px 10px; grid-template-columns: 1fr 1fr; }
+    .lotans { margin: 8px 14px 2px; }
+    .more summary { padding: 10px 14px; }
+    .more .body { padding: 0 14px 12px; }
+    .name { font-size: 16.5px; flex-basis: 100%; }
     footer { padding: 0 14px 34px; }
   }
 </style>
 </head>
 <body>
-<header>
-  <h1>Recall Watch</h1>
-  <p>What our patients might call about today.</p>
-</header>
+<header><div class="wrap">
+  <h1>Recall Lookup</h1>
+  <p>Every FDA drug recall, searchable. Built for patient calls.</p>
+</div></header>
 
-<main>
-  <div class="verdict busy" id="verdict">
-    <div class="vtext">
-      <div class="vhead" id="vhead">Checking FDA...</div>
-      <div class="vsub" id="vsub">Pulling the latest recall postings.</div>
+<div class="searchbar" id="searchbar"><div class="wrap">
+  <div class="inputs">
+    <div class="field" id="qf">
+      <span class="icon">&#9906;</span>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
+        placeholder="Drug, brand, NDC, company or recall number" aria-label="Search recalls">
+      <button class="clear" type="button" data-for="q" aria-label="Clear search">&times;</button>
+    </div>
+    <div class="field" id="lf">
+      <span class="icon">#</span>
+      <input id="lot" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
+        placeholder="Lot number from the bottle" aria-label="Lot number">
+      <button class="clear" type="button" data-for="lot" aria-label="Clear lot number">&times;</button>
     </div>
   </div>
-
-  <div class="toolbar">
-    <button id="checkBtn">Check again</button>
-    <button id="seenBtn" class="ghost">Mark all seen</button>
-    <button id="notifBtn" class="ghost" style="display:none">Notify me</button>
-    <div class="spacer"></div>
-    <span class="meta" id="meta"></span>
+  <div class="chips" id="chips">
+    <button class="chip on" type="button" data-k="status" data-v="all">All statuses</button>
+    <button class="chip" type="button" data-k="status" data-v="ongoing">Ongoing only</button>
+    <span class="sep"></span>
+    <button class="chip" type="button" data-k="cls" data-v="Class I">Class I</button>
+    <button class="chip" type="button" data-k="cls" data-v="Class II">Class II</button>
+    <button class="chip" type="button" data-k="cls" data-v="Class III">Class III</button>
+    <span class="sep"></span>
+    <button class="chip" type="button" data-k="win" data-v="365">Last 12 months</button>
   </div>
+  <div class="countline" id="count">Loading FDA recall data...</div>
+</div></div>
 
-  <div class="board">
-  <div class="mainboard">
+<main>
   <div id="results"></div>
-
-  <details class="setup">
-    <summary>Medications being watched</summary>
-    <p class="hint">One per line, brand and generic on separate lines. These drugs drive the banner and alerts; every other FDA drug recall still shows in the Other FDA drug recalls panel beside the board (below it on a phone). This is a list of drugs patients call about, not a list of what we stock. Leaving a drug on here after we stop carrying it is the right call: the levothyroxine recall generated calls from patients we had not filled in months. IV and infusion products and compounded medications are left off automatically; self-injected pens, autoinjectors, and prefilled syringes stay on.</p>
-    <textarea id="watchlist" spellcheck="false"></textarea>
-    <p class="hint">Saved in this browser on this computer. <button class="toggle" id="resetBtn" type="button">Reset to the default list</button></p>
-  </details>
-  </div>
-  <aside class="others" id="others" style="display:none"></aside>
-  </div>
 </main>
 
 <footer>
-  Source: every drug recall in FDA's openFDA enforcement database, plus a news watch for FDA drug recall coverage, refreshed every 4 hours. Public data only, no patient information. Early alerts are news stories matched to the watch list before FDA posts its classified entry; once that entry appears, it replaces the news card. IV and infusion products and compounded medications are excluded. Call volume ratings are a rough guide based on how widely a drug is prescribed, not on our dispensing data. Confirm any recall on fda.gov before acting on it, and send clinical questions to a pharmacist.
+  Source: FDA's drug recall Enforcement Report data (openFDA): every drug recall FDA has posted since 2019, refreshed automatically when FDA publishes an update (weekly). News stories come from a news watch refreshed every 2 hours and are not official FDA records. Recall class definitions are FDA's. This page is for looking up recall facts; questions about whether a patient should keep taking a medication go to a pharmacist. Public data only, no patient information.
 </footer>
 
 <script>
 (function () {
   'use strict';
 
-  var LS_LIST = 'pmRecallList2', LS_SEEN = 'pmRecallSeen2', LS_LAST = 'pmRecallLast2';
-  var LS_NOTIF = 'pmRecallNotif2', LS_NOTIFIED = 'pmRecallNotified2', LS_OTHER_BASE = 'pmRecallOtherBase';
-  var RECHECK_MS = 4 * 3600 * 1000;   // recheck every 4 hours while the page is open
-  var STALE_MS = 3600 * 1000;         // recheck on return if the last check is over an hour old
-
-  // Call-volume tiers. "heavy" = drugs so widely prescribed that a recall
-  // reliably lights up the phones. "spec" = specialty drugs with fewer
-  // patients, but patients who almost always call. Everything else is light.
-  var HEAVY = ['levothyroxine','synthroid','lisinopril','amlodipine','metformin','atorvastatin',
-    'simvastatin','losartan','valsartan','irbesartan','omeprazole','pantoprazole','gabapentin',
-    'albuterol','metoprolol','hydrochlorothiazide','sertraline','escitalopram','fluoxetine',
-    'montelukast','rosuvastatin','ibuprofen','acetaminophen','semaglutide','ozempic','wegovy',
-    'tirzepatide','mounjaro','zepbound','insulin glargine','lantus','apixaban','eliquis',
-    'amoxicillin','prednisone','tramadol','trazodone','bupropion','furosemide','alprazolam',
-    'warfarin','clopidogrel','hydrocodone','oxycodone','levofloxacin','ciprofloxacin'];
-
-  var SPEC = ['adalimumab','humira','etanercept','enbrel','ustekinumab','stelara','dupilumab',
-    'dupixent','apremilast','otezla','lenalidomide','revlimid','ibrutinib','imbruvica',
-    'methotrexate','hydroxychloroquine'];
-
-  var DEFAULT_LIST = [
-    'levothyroxine','Synthroid','lisinopril','losartan','valsartan','irbesartan','olmesartan',
-    'amlodipine','metoprolol','carvedilol','atenolol','propranolol','hydrochlorothiazide',
-    'furosemide','spironolactone','diltiazem','clonidine','amiodarone','digoxin',
-    'atorvastatin','rosuvastatin','simvastatin','pravastatin','lovastatin',
-    'apixaban','Eliquis','rivaroxaban','Xarelto','clopidogrel','warfarin',
-    'metformin','glipizide','glimepiride','pioglitazone','sitagliptin','Januvia',
-    'empagliflozin','Jardiance','semaglutide','Ozempic','Wegovy','tirzepatide','Mounjaro',
-    'Zepbound','dulaglutide','Trulicity','insulin glargine','Lantus','insulin aspart',
-    'insulin lispro','omeprazole','pantoprazole','esomeprazole','famotidine','ondansetron',
-    'sertraline','escitalopram','fluoxetine','citalopram','duloxetine','venlafaxine',
-    'bupropion','trazodone','quetiapine','aripiprazole','alprazolam','hydroxyzine',
-    'gabapentin','lamotrigine','levetiracetam','topiramate','tramadol','meloxicam',
-    'ibuprofen','naproxen','cyclobenzaprine','prednisone','hydrocodone','oxycodone',
-    'acetaminophen','albuterol','montelukast','fluticasone','budesonide','tiotropium',
-    'amoxicillin','azithromycin','doxycycline','cephalexin','cefdinir','ciprofloxacin',
-    'levofloxacin','clindamycin','nitrofurantoin','tamsulosin','finasteride','sildenafil',
-    'allopurinol','latanoprost','methotrexate','hydroxychloroquine','potassium chloride',
-    'adalimumab','Humira','etanercept','Enbrel','ustekinumab','Stelara','dupilumab',
-    'Dupixent','apremilast','Otezla','lenalidomide','Revlimid','ibrutinib','Imbruvica'
-  ];
-
-  // Drugs added to the default list after people already had a saved list.
-  // Each round merges into saved lists once, so new defaults reach everyone
-  // without overwriting their own edits. Add a new round, never edit an old
-  // one: a drug someone deletes after its round has merged stays deleted.
-  var LIST_UPDATES = [
-    { round: 2, note: 'nebulizer drugs', drugs: [
-      'formoterol', 'Perforomist', 'arformoterol', 'Brovana', 'ipratropium', 'DuoNeb',
-      'levalbuterol', 'Xopenex', 'revefenacin', 'Yupelri', 'Pulmicort'
-    ] }
-  ];
-  LIST_UPDATES.forEach(function (u) {
-    u.drugs.forEach(function (d) { if (DEFAULT_LIST.indexOf(d) === -1) DEFAULT_LIST.push(d); });
-  });
-  var LIST_ROUND = LIST_UPDATES.reduce(function (m, u) { return Math.max(m, u.round); }, 1);
-  var LS_ROUND = 'pmRecallListRound';
-
   var el = function (id) { return document.getElementById(id); };
-  var recalls = [], seen = load(LS_SEEN, {});
-  var notified = load(LS_NOTIFIED, {});
-  var otherOpen = null;
-  var lastFailed = 0, fdaDown = false, hiddenIV = 0, hiddenComp = 0;
-  var newsUpdated = null, newsLoaded = false;
+  var PAGE = 40;
+  var DATA = [], NEWS = [], exported = '', loaded = false, liveMode = false;
+  var state = { q: '', lot: '', status: 'all', cls: {}, win: 0, shown: PAGE };
 
-  // IV and infusion products (hospital bags, drips, premixes) are left off
-  // the board: our patients do not get them from us and do not call about
-  // them. Self-injected products (pens, autoinjectors, prefilled syringes)
-  // stay, because those patients do call. Deliberately narrow: only an
-  // explicit IV or infusion signal excludes a recall. "Infusion" alone is
-  // not enough: it also appears in company names (Carolina Infusion LLC
-  // compounds self-injected GLP-1 syringes), so it must describe the product.
-  var IV_RE = /intravenous|\binfusion (?:bag|solution|container|set)|for (?:iv |intravenous )?infusion|\bpremix|piggyback|\bin (?:0\.9%\s*)?sodium chloride\b|\bin (?:\d+(?:\.\d+)?%\s*)?dextrose\b|flexible container|viaflex|\biv (?:bag|use|push|solution|fluid)/i;
-  var IV_CAPS_RE = /\bI\.?V\.?\b/;
-  var SELF_INJECT_RE = /\bpens?\b|auto-?injector|pre-?filled (?:pen|syringe)|kwikpen|flextouch|solostar|sensoready|sureclick/i;
-  function isIVorInfusion(text) {
-    if (!text || SELF_INJECT_RE.test(text)) return false;
-    return IV_RE.test(text) || IV_CAPS_RE.test(text);
-  }
-  // Compounded products are left off the board too: Prescription Mart does
-  // not dispense compounded medications (Bobby, December 9, 2026). FDA rarely
-  // labels them "compounded", so two signals count: explicit compounding
-  // wording, or semaglutide or tirzepatide sold without an approved brand
-  // name (the approved versions are Ozempic, Wegovy, Rybelsus, Mounjaro and
-  // Zepbound; unbranded vials and syringes come from compounders). News
-  // headlines get the explicit wording test only, so a headline that just
-  // says "semaglutide" still shows.
-  var COMPOUND_RE = /compound(?:ed|ing|ers?)\b|outsourcing facilit|\b503\s?b\b/i;
-  var GLP1_RE = /\b(?:semaglutide|tirzepatide)\b/i;
-  var GLP1_BRAND_RE = /ozempic|wegovy|rybelsus|mounjaro|zepbound/i;
-  function isCompounded(text, explicitOnly) {
-    if (!text) return false;
-    if (COMPOUND_RE.test(text)) return true;
-    return !explicitOnly && GLP1_RE.test(text) && !GLP1_BRAND_RE.test(text);
-  }
-
-
-  // Whole-word matching, so "citalopram" does not match inside
-  // "escitalopram" and label the wrong drug.
-  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-  function matchers(list) {
-    return list.map(function (t) {
-      return { term: t, re: new RegExp('(^|[^a-z0-9])' + escapeRe(t.toLowerCase()) + '(?![a-z0-9])') };
-    });
-  }
-  function hitsIn(ms, text) {
-    var low = (text || '').toLowerCase(), out = [];
-    ms.forEach(function (m) { if (m.re.test(low)) out.push(m.term); });
-    return out;
-  }
-  var HEAVY_M = null, SPEC_M = null;
-
-  // News feed text arrives with HTML entities like &nbsp; still in it.
-  var decoder = document.createElement('textarea');
-  function cleanText(s) {
-    decoder.innerHTML = s || '';
-    return decoder.value.replace(/\s+/g, ' ').trim();
-  }
-  function splitHeadline(title) {
-    var i = title.lastIndexOf(' - ');
-    return i > 20 ? { head: title.slice(0, i), src: title.slice(i + 3) } : { head: title, src: '' };
-  }
-  function safeLink(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
-  function ymdToDate(s) { return new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)); }
-  function daysApart(a, b) { return Math.round((ymdToDate(b) - ymdToDate(a)) / 86400000); }
-
-  function load(k, dflt) {
-    try {
-      var v = localStorage.getItem(k);
-      if (v === null || v === '') return dflt;
-      try { return JSON.parse(v); } catch (e2) { return v; } // plain strings pass through
-    } catch (e) { return dflt; }
-  }
-  function save(k, v) {
-    try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {}
-  }
-
-  function tierOf(name) {
-    if (!HEAVY_M) { HEAVY_M = matchers(HEAVY); SPEC_M = matchers(SPEC); }
-    if (hitsIn(HEAVY_M, name).length) return 'heavy';
-    if (hitsIn(SPEC_M, name).length) return 'spec';
-    return 'light';
-  }
-  function tierRank(t) { return t === 'heavy' ? 0 : (t === 'spec' ? 1 : 2); }
-  function tierLabel(t) {
-    return t === 'heavy' ? 'Expect calls' : (t === 'spec' ? 'Specialty callers' : 'Fewer calls');
-  }
-
-  function terms() {
-    return el('watchlist').value.split('\n')
-      .map(function (s) { return s.trim(); })
-      .filter(function (s) { return s.length > 1; });
-  }
-
-  function ymd(d) {
-    var m = String(d.getMonth() + 1), day = String(d.getDate());
-    return d.getFullYear() + (m.length < 2 ? '0' + m : m) + (day.length < 2 ? '0' + day : day);
-  }
-  function pretty(s) {
-    if (!s || s.length !== 8) return 'date unknown';
-    return s.slice(4, 6) + '/' + s.slice(6, 8) + '/' + s.slice(0, 4);
-  }
+  // ---------- helpers ----------
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function alnum(s) { return (s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function pretty(s) { return s && s.length === 8 ? s.slice(4, 6) + '/' + s.slice(6, 8) + '/' + s.slice(0, 4) : ''; }
   function ago(s) {
     if (!s || s.length !== 8) return '';
-    var d = new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
-    var days = Math.floor((Date.now() - d.getTime()) / 86400000);
+    var days = Math.floor((Date.now() - new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))) / 86400000);
     if (days <= 0) return 'today';
     if (days === 1) return 'yesterday';
-    if (days < 30) return days + ' days ago';
-    if (days < 60) return 'about a month ago';
-    return Math.round(days / 30) + ' months ago';
+    if (days < 45) return days + ' days ago';
+    if (days < 365) return Math.round(days / 30) + ' months ago';
+    var y = Math.round(days / 36.5) / 10;
+    return y + (y === 1 ? ' year ago' : ' years ago');
+  }
+  function ymdDaysAgo(n) {
+    var d = new Date(Date.now() - n * 86400000);
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  }
+  function titleish(s) {
+    return s.toLowerCase().replace(/(^|[\s\-\/(])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); })
+      .replace(/\b(Usp|Er|Xr|Sr|Dr|Odt|Hcl|Iv|Ii|Iii)\b/g, function (m) { return m.toUpperCase(); })
+      .replace(/\b(\d+(?:\.\d+)?)\s?(Mg|Mcg|Ml|Gm|G)\b/g, function (m, n, u) { return n + ' ' + ({ Mg: 'mg', Mcg: 'mcg', Ml: 'mL', Gm: 'g', G: 'g' })[u]; });
+  }
+  function ndcPretty(n) { return n.slice(0, 5) + '-' + n.slice(5, 9) + '-' + n.slice(9); }
+  function safeLink(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
+  var decoder = document.createElement('textarea');
+  function cleanText(s) { decoder.innerHTML = s || ''; return decoder.value.replace(/\s+/g, ' ').trim(); }
+
+  // Tags so an agent can see what kind of product it is at a glance.
+  var IV_RE = /intravenous|\binfusion (?:bag|solution|container|set)|for (?:iv |intravenous )?infusion|\bpremix|piggyback|\bin (?:0\.9%\s*)?sodium chloride\b|\bin (?:\d+(?:\.\d+)?%\s*)?dextrose\b|flexible container|viaflex|\biv (?:bag|use|push|solution|fluid|injection)/i;
+  var COMPOUND_RE = /compound(?:ed|ing|ers?)\b|outsourcing facilit|\b503\s?b\b/i;
+  var GLP1_RE = /\b(?:semaglutide|tirzepatide)\b/i, GLP1_BRAND_RE = /ozempic|wegovy|rybelsus|mounjaro|zepbound/i;
+
+  var CLASS_MEANING = {
+    'Class I': 'FDA Class I: the most serious level. Use of the product could cause serious health problems or death.',
+    'Class II': 'FDA Class II: use of the product may cause temporary or medically reversible health problems, or the chance of serious harm is remote.',
+    'Class III': 'FDA Class III: use of the product is not likely to cause health problems, but it breaks FDA rules.'
+  };
+  var STATUS_MEANING = {
+    'Ongoing': 'Ongoing: the recall is still in progress.',
+    'Completed': 'Completed: the company says it has finished the recall; FDA has not closed it yet.',
+    'Terminated': 'Terminated: FDA has closed the recall.'
+  };
+
+  // ---------- data ----------
+  function prep(row) {
+    var r = { num: row[0], cls: row[1], status: row[2], firm: row[3], product: row[4], reason: row[5], lots: row[6],
+      init: row[7], posted: row[8], term: row[9], dist: row[10], brand: row[11], generic: row[12], route: row[13],
+      ndcs: row[14] ? row[14].split('|') : [] };
+    var brand = r.brand.split('|')[0], generic = r.generic.split('|')[0];
+    var lead = r.product.split(/,|;|\(| - /)[0].trim();
+    if (lead.length > 70) lead = lead.slice(0, 67) + '...';
+    r.name = brand ? titleish(brand) : titleish(lead || generic || 'Unnamed product');
+    r.sub = brand && generic && generic.toLowerCase() !== brand.toLowerCase() ? titleish(generic) : '';
+    r.hay = (r.product + ' ' + r.firm + ' ' + r.brand + ' ' + r.generic + ' ' + r.num + ' ' + r.reason).toLowerCase();
+    r.lotHay = alnum(r.lots + ' ' + r.product);
+    r.tags = [];
+    if (IV_RE.test(r.product) || /INTRAVENOUS/.test(r.route)) r.tags.push('IV / infusion');
+    if (COMPOUND_RE.test(r.product + ' ' + r.firm) || (GLP1_RE.test(r.product) && !GLP1_BRAND_RE.test(r.product))) r.tags.push('Compounded');
+    return r;
   }
 
-
-  // Every FDA drug recall posted in the window, newest first. One request
-  // covers it (about 14 a week); pages on if FDA ever posts more than 1,000.
-  function fetchAll(from, to, skip, acc) {
-    skip = skip || 0; acc = acc || [];
-    var url = 'https://api.fda.gov/drug/enforcement.json?search=report_date:[' + from + '+TO+' + to +
-      ']&sort=report_date:desc&limit=1000' + (skip ? '&skip=' + skip : '');
-    return fetch(url, { cache: 'no-store' }).then(function (r) {
-      if (r.status === 404) return { results: [] };
-      if (r.status === 429) throw new Error('FDA is rate limiting, try again in a minute');
-      if (!r.ok) throw new Error('FDA returned ' + r.status);
-      return r.json();
+  function loadData() {
+    return fetch('recalls.json', { cache: 'no-cache' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
     }).then(function (d) {
-      var rows = (d && d.results) || [];
-      acc = acc.concat(rows);
-      var total = d && d.meta && d.meta.results && d.meta.results.total;
-      if (rows.length === 1000 && total > skip + 1000 && skip < 4000) return fetchAll(from, to, skip + 1000, acc);
-      return acc;
-    });
+      DATA = d.rows.map(prep);
+      exported = d.exported;
+      loaded = true;
+    }).catch(function () { liveMode = true; });
+  }
+  function loadNews() {
+    return fetch('alerts.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.items) return;
+        NEWS = d.items.map(function (it) {
+          var t = cleanText(it.title), cut = t.lastIndexOf(' - ');
+          return { head: cut > 20 ? t.slice(0, cut) : t, src: it.source || (cut > 20 ? t.slice(cut + 3) : ''),
+            link: safeLink(it.link), date: (it.date || '').replace(/-/g, ''), hay: (t + ' ' + cleanText(it.summary)).toLowerCase() };
+        });
+      }).catch(function () {});
   }
 
-  // A short name for a recall that is not on the watch list.
-  function drugLabel(desc) {
-    var t = cleanText(desc).split(/[,(;]| USP\b| for /i)[0].trim();
-    var w = t.split(/\s+/).slice(0, 6).join(' ');
-    return (w.length > 48 ? w.slice(0, 48) + '...' : w).toLowerCase() || 'unnamed product';
+  // ---------- search ----------
+  // NDCs: accepts 5-4-2, 4-4-2, 5-3-2, 5-4-1, 11 digits, 10 digits, or a product code.
+  function ndcCandidates(q) {
+    var s = q.trim();
+    if (!/^[\d\s-]{8,14}$/.test(s)) return null;
+    var dash = s.replace(/\s+/g, '-'), digits = s.replace(/\D/g, '');
+    var m = dash.match(/^(\d{4,5})-(\d{3,4})(?:-(\d{1,2}))?$/);
+    if (m) {
+      if (!m[3]) return [m[1].padStart(5, '0') + m[2].padStart(4, '0')];
+      if ((m[1] + m[2] + m[3]).length === 11) return [m[1] + m[2] + m[3]];
+      return [m[1].padStart(5, '0') + m[2].padStart(4, '0') + m[3].padStart(2, '0')];
+    }
+    if (digits.length === 11) return [digits];
+    if (digits.length === 10) return ['0' + digits, digits.slice(0, 5) + '0' + digits.slice(5), digits.slice(0, 9) + '0' + digits.slice(9)];
+    if (digits.length === 9) return [digits];
+    return null;
   }
 
-  function check() {
-    if (el('checkBtn').disabled) return; // a check is already running
-    var list = terms();
-    el('checkBtn').disabled = true;
-    verdict('busy', 'Checking FDA...', 'Pulling every FDA drug recall from the last 6 months.');
-
-    var days = 180, end = new Date();
-    var from = ymd(new Date(end.getTime() - days * 86400000)), to = ymd(end);
-    var found = {}, early = [], failed = 0, hidden = {}, hiddenC = {};
-    var ms = matchers(list);
-
-    // Early alerts: news coverage of FDA drug recalls, fetched every 4 hours
-    // by a scheduled job in this site's repository and saved as alerts.json.
-    // Coverage usually lands days or weeks before FDA's classified entry.
-    // A missing file (for example when this page runs as a local file) is
-    // fine, we just skip it.
-    var earlyJob = fetch('alerts.json', { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) return null;
-      return r.json();
-    }).then(function (data) {
-      if (!data || !data.items) return;
-      newsLoaded = true;
-      newsUpdated = data.updated || null;
-      var byDrugs = {};
-      data.items.forEach(function (it) {
-        var title = cleanText(it.title), summary = cleanText(it.summary);
-        var hits = hitsIn(ms, title + ' ' + summary);
-        if (!hits.length) return;
-        var dk = hits.slice().sort().join(',');
-        if (isIVorInfusion(title + ' ' + summary)) { hidden['news|' + dk] = true; return; }
-        if (isCompounded(title + ' ' + summary, true)) { hiddenC['news|' + dk] = true; return; }
-        var d = (it.date || '').replace(/-/g, '').slice(0, 8);
-        if (d.length !== 8) return;
-        var sp = splitHeadline(title);
-        (byDrugs[dk] = byDrugs[dk] || []).push({
-          head: sp.head, src: it.source || sp.src, link: safeLink(it.link), date: d, hits: hits,
-          // Key format used before waves existed, so earlier Got it clicks still count.
-          weekKey: 'ea|' + dk + '|' + Math.floor(ymdToDate(d).getTime() / 604800000)
-        });
-      });
-      // One card per wave of coverage: stories about the same drugs belong
-      // together until coverage goes quiet for more than 30 days. Ten outlets
-      // and the roundups that trail them by weeks make one card; a new recall
-      // after a quiet month is a new card.
-      Object.keys(byDrugs).forEach(function (dk) {
-        var items = byDrugs[dk].sort(function (a, b) { return a.date.localeCompare(b.date); });
-        var wave = null;
-        items.forEach(function (it) {
-          if (!wave || daysApart(wave.last, it.date) > 30) {
-            wave = { dk: dk, start: it.date, last: it.date, items: [] };
-            early.push(wave);
-          }
-          wave.items.push(it);
-          wave.last = it.date;
-        });
-      });
-    }).catch(function () {});
-
-    var jobs = [fetchAll(from, to).then(function (rows) {
-        rows.forEach(function (r) {
-          var desc = r.product_description || '';
-          var hits = hitsIn(ms, desc);
-          var key = r.recall_number || (r.recalling_firm + '|' + desc.slice(0, 50));
-          if (isIVorInfusion(desc)) { hidden[key] = true; return; }
-          if (isCompounded(desc + ' ' + (r.recalling_firm || ''))) { hiddenC[key] = true; return; }
-          if (!found[key]) {
-            found[key] = {
-              key: key, label: hits.length ? hits.join(', ') : drugLabel(desc),
-              hits: hits, other: !hits.length, posted: r.report_date || '',
-              tier: hits.length ? tierOf(hits.join(' ')) : 'light',
-              cls: r.classification || '',
-              reason: r.reason_for_recall || 'Reason not stated',
-              rows: [['Product', desc], ['Firm', r.recalling_firm || 'Unknown'],
-                     ['Lots', r.code_info || ''], ['Recall number', r.recall_number || 'n/a'],
-                     ['Status', r.status || '']],
-              num: r.recall_number || 'n/a',
-              date: r.recall_initiation_date || r.report_date || '',
-              srcText: 'FDA Enforcement Report' + (r.report_date ? ' of ' + pretty(r.report_date) : '') +
-                (r.recall_number ? ', recall ' + r.recall_number : ''),
-              srcLinks: (r.recall_number ? [{ label: 'FDA record',
-                href: 'https://api.fda.gov/drug/enforcement.json?search=recall_number:%22' +
-                  encodeURIComponent(r.recall_number) + '%22' }] : []).concat([{ label: 'Enforcement Report search',
-                href: 'https://www.accessdata.fda.gov/scripts/ires/index.cfm' }])
-            };
-          } else {
-            hits.forEach(function (h) {
-              if (found[key].hits.indexOf(h) === -1) { found[key].hits.push(h); found[key].label += ', ' + h; }
-            });
-          }
-        });
-      }).catch(function () { failed++; })];
-    jobs.push(earlyJob);
-
-    Promise.all(jobs).then(function () {
-      fdaDown = failed > 0;
-      lastFailed = failed;
-      hiddenIV = Object.keys(hidden).length;
-      hiddenComp = Object.keys(hiddenC).length;
-      var classified = Object.keys(found).map(function (k) { return found[k]; });
-
-      // Once FDA posts the classified entry, it replaces the news card for
-      // the same drug: same recall, now with a class and lot numbers.
-      var waves = early.filter(function (w) {
-        var drugs = w.dk.split(',');
-        return !classified.some(function (c) {
-          if (!c.date || c.date.length !== 8) return false;
-          var shares = c.hits.some(function (h) { return drugs.indexOf(h) !== -1; });
-          return shares && daysApart(c.date, w.start) <= 45 && daysApart(w.last, c.date) <= 14;
-        });
-      });
-
-      recalls = classified.concat(waves.map(earlyCard));
-
-      // The first time this browser sees recalls outside the watch list, mark
-      // the ones FDA posted over two weeks ago as already seen, so "new"
-      // means new rather than six months of backlog.
-      if (!fdaDown && !load(LS_OTHER_BASE, false)) {
-        var cutoff = ymd(new Date(Date.now() - 14 * 86400000));
-        recalls.forEach(function (r) { if (r.other && r.posted && r.posted < cutoff) markSeen(r, true); });
-        save(LS_SEEN, seen);
-        save(LS_OTHER_BASE, true);
+  function search() {
+    var q = state.q.trim().toLowerCase(), lot = alnum(state.lot);
+    var tokens = q.split(/\s+/).filter(Boolean);
+    var ndc = ndcCandidates(state.q);
+    var isNum = /^[dfz]-\d{4}-\d{4}$/i.test(q);
+    var minPosted = state.win ? ymdDaysAgo(state.win) : '';
+    var clsOn = Object.keys(state.cls).filter(function (k) { return state.cls[k]; });
+    var out = [];
+    for (var i = 0; i < DATA.length; i++) {
+      var r = DATA[i];
+      if (state.status === 'ongoing' && r.status !== 'Ongoing') continue;
+      if (clsOn.length && clsOn.indexOf(r.cls) === -1) continue;
+      if (minPosted && r.posted < minPosted) continue;
+      var score = 0;
+      if (q) {
+        if (isNum) {
+          if (r.num.toLowerCase() !== q) continue;
+          score = 1000;
+        } else if (ndc) {
+          var hit = r.ndcs.some(function (n) { return ndc.some(function (c) { return n.indexOf(c) === 0; }); });
+          if (!hit) continue;
+          score = 500;
+        } else {
+          var all = true;
+          for (var t = 0; t < tokens.length; t++) if (r.hay.indexOf(tokens[t]) === -1) { all = false; break; }
+          if (!all) continue;
+          score = r.name.toLowerCase().indexOf(tokens[0]) !== -1 ? 50 : 10;
+        }
       }
-      recalls.sort(function (a, b) {
-        var an = isNew(a) ? 0 : 1, bn = isNew(b) ? 0 : 1;
-        if (an !== bn) return an - bn;
-        var tr = tierRank(a.tier) - tierRank(b.tier);
-        if (tr !== 0) return tr;
-        return (b.date || '').localeCompare(a.date || '');
-      });
-      // A check where FDA never answered does not count as a check.
-      if (!fdaDown) save(LS_LAST, new Date().toISOString());
-      maybeNotify();
-      render();
-      el('checkBtn').disabled = false;
+      r.lotHit = lot.length >= 3 && r.lotHay.indexOf(lot) !== -1;
+      if (!q && lot.length >= 3 && !r.lotHit) continue;     // a lot number on its own
+      if (r.lotHit) score += 2000;
+      if (r.status === 'Ongoing') score += 5;
+      r.score = score;
+      out.push(r);
+    }
+    if (q || lot) out.sort(function (a, b) { return b.score - a.score || b.posted.localeCompare(a.posted); });
+    return out;
+  }
+
+  function newsFor() {
+    var q = state.q.trim().toLowerCase();
+    if (!q || ndcCandidates(state.q) || /^[dfz]-\d{4}-\d{4}$/i.test(q)) return [];
+    var tokens = q.split(/\s+/), cutoff = ymdDaysAgo(60);
+    return NEWS.filter(function (n) {
+      return n.date >= cutoff && tokens.every(function (t) { return n.hay.indexOf(t) !== -1; });
+    }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+  }
+
+  // ---------- render ----------
+  function highlightLot(text, lot) {
+    var safe = esc(text);
+    if (!lot || lot.length < 3) return safe;
+    var pat = lot.split('').map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('[^A-Za-z0-9]?');
+    return safe.replace(new RegExp('(' + pat + ')', 'gi'), '<mark>$1</mark>');
+  }
+
+  function card(r) {
+    var lot = alnum(state.lot);
+    var cls = r.cls === 'Class I' ? 'b-c1' : r.cls === 'Class II' ? 'b-c2' : 'b-c3';
+    var h = '<div class="card"><div class="top"><div class="name">' + esc(r.name) +
+      (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</div><div class="badges">' +
+      (r.cls ? '<span class="badge ' + cls + '">' + esc(r.cls) + '</span>' : '') +
+      '<span class="badge ' + (r.status === 'Ongoing' ? 'b-ongoing' : 'b-closed') + '">' + esc(r.status || 'Status unknown') + '</span>' +
+      r.tags.map(function (t) { return '<span class="badge b-tag">' + esc(t) + '</span>'; }).join('') +
+      '</div></div>';
+    if (lot.length >= 3) {
+      var shown = esc(state.lot.trim().toUpperCase());
+      h += r.lotHit
+        ? '<div class="lotans yes">Lot ' + shown + ' is listed in this recall.</div>'
+        : '<div class="lotans no">Lot ' + shown + ' is not in this recall\'s lot list. If unsure, check the full list on the FDA record.</div>';
+    }
+    h += '<div class="facts">' +
+      '<div class="fact wide"><div class="k">Reason</div><div class="v">' + esc(r.reason || 'Not stated') + '</div></div>' +
+      '<div class="fact"><div class="k">Company</div><div class="v">' + esc(r.firm) + '</div></div>' +
+      '<div class="fact"><div class="k">Recall started</div><div class="v">' + esc(pretty(r.init)) + ' <span>(' + esc(ago(r.init)) + ')</span></div></div>' +
+      '<div class="fact"><div class="k">FDA posted</div><div class="v">' + esc(pretty(r.posted)) + '</div></div>' +
+      '<div class="fact"><div class="k">Distributed</div><div class="v">' + esc(r.dist || 'Not stated') + '</div></div>' +
+      '<div class="fact"><div class="k">Recall number</div><div class="v">' + esc(r.num) + '</div></div>' +
+      '</div>';
+    h += '<details class="more"' + (r.lotHit ? ' open' : '') + '><summary>Lots, NDCs and full product details</summary><div class="body">' +
+      '<p><b>Lots:</b> ' + highlightLot(r.lots || 'Not listed', lot) + '</p>' +
+      '<p><b>Product:</b> ' + highlightLot(r.product, lot) + '</p>' +
+      (r.ndcs.length ? '<p><b>NDCs:</b> ' + r.ndcs.map(ndcPretty).join(', ') + '</p>' : '') +
+      '<p>' + esc(CLASS_MEANING[r.cls] || '') + ' ' + esc(STATUS_MEANING[r.status] || '') +
+      (r.term ? ' Closed ' + esc(pretty(r.term)) + '.' : '') + '</p>' +
+      '<p class="links">Recall ' + esc(r.num) + ': <a target="_blank" rel="noopener" href="https://api.fda.gov/drug/enforcement.json?search=recall_number:%22' +
+        encodeURIComponent(r.num) + '%22">FDA record</a><a target="_blank" rel="noopener" href="https://www.accessdata.fda.gov/scripts/ires/index.cfm">FDA Enforcement Report search</a></p>' +
+      '</div></details></div>';
+    return h;
+  }
+
+  function newsCard(items) {
+    var h = '<div class="card news"><div class="top"><div class="name">In the news: ' + items.length + ' recent ' +
+      (items.length === 1 ? 'story' : 'stories') + '<small>News often comes days or weeks before FDA posts the official recall. Not an official FDA record.</small></div>' +
+      '<div class="badges"><span class="badge b-tag">News</span></div></div><ul>';
+    items.slice(0, 6).forEach(function (n) {
+      h += '<li>' + (n.link ? '<a target="_blank" rel="noopener" href="' + esc(n.link) + '">' + esc(n.head) + '</a>' : esc(n.head)) +
+        ' <span>' + esc(n.src) + ', ' + esc(pretty(n.date)) + '</span></li>';
     });
+    return h + '</ul></div>';
   }
 
-  function earlyCard(w) {
-    var newest = w.items[w.items.length - 1];
-    var n = w.items.length;
-    var aliases = ['ea|' + w.dk + '|' + w.start];
-    w.items.forEach(function (it) { if (aliases.indexOf(it.weekKey) === -1) aliases.push(it.weekKey); });
-    var outlets = [];
-    w.items.slice().reverse().forEach(function (it) {
-      var name = it.src || 'news report';
-      if (!outlets.some(function (o) { return o.label === name; })) outlets.push({ label: name, href: it.link });
-    });
-    return {
-      srcText: outlets.length > 3 ? 'news coverage, ' + outlets.length + ' outlets:' : 'news coverage:',
-      srcLinks: outlets.slice(0, 3),
-      srcMore: outlets.length > 3 ? outlets.length - 3 : 0,
-      srcFirst: outlets[0] ? outlets[0].label : 'news report',
-      key: aliases[0], aliases: aliases, earlyAlert: true,
-      label: newest.hits.join(', '), hits: newest.hits, tier: tierOf(newest.hits.join(' ')),
-      cls: '', reason: newest.head, date: w.start, link: newest.link, num: 'not yet assigned',
-      rows: [
-        ['Coverage', n + (n === 1 ? ' story, ' : ' stories, ') + (w.start === w.last
-          ? pretty(w.start) : pretty(w.start) + ' to ' + pretty(w.last))],
-        ['Latest from', newest.src],
-        ['Recall number', 'not yet assigned, FDA has not posted the official entry']
-      ]
-    };
-  }
-
-  // A card counts as reviewed if any of its keys was marked. News cards
-  // carry several keys so a Got it survives new stories joining the wave.
-  function keysOf(r) { return r.aliases || [r.key]; }
-  function isNew(r) { return !keysOf(r).some(function (k) { return seen[k]; }); }
-  function markSeen(r, on) {
-    keysOf(r).forEach(function (k) { if (on) seen[k] = true; else delete seen[k]; });
-  }
-
-  function verdict(kind, head, sub) {
-    el('verdict').className = 'verdict ' + kind;
-    el('vhead').textContent = head;
-    el('vsub').textContent = sub;
+  function exportedPretty() {
+    if (!exported) return 'unknown';
+    var p = exported.split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
   function render() {
-    var main = recalls.filter(function (r) { return !r.other; });
-    var others = recalls.filter(function (r) { return r.other; });
-    var otherNew = others.filter(isNew).length;
-    var fresh = main.filter(isNew);
-    var loud = fresh.filter(function (r) { return r.tier === 'heavy'; });
-    var spec = fresh.filter(function (r) { return r.tier === 'spec'; });
-
-    if (!main.length) {
-      verdict('calm', 'Nothing to worry about', 'No recalls on the watch list in the last 6 months.');
-    } else if (!fresh.length) {
-      verdict('calm', 'Nothing new', main.length + ' watched recall' + (main.length === 1 ? '' : 's') +
-        ' still on the board, all already reviewed.');
-    } else if (loud.length) {
-      verdict('loud', 'Heads up: ' + namesOf(loud),
-        'Widely prescribed, so expect questions. ' + fresh.length + ' new recall' +
-        (fresh.length === 1 ? '' : 's') + ' total.');
-    } else if (spec.length) {
-      verdict('some', 'New specialty recall: ' + namesOf(spec),
-        'Fewer patients, but they tend to call.');
-    } else {
-      verdict('some', fresh.length + ' new recall' + (fresh.length === 1 ? '' : 's'),
-        'None on our heaviest drugs, so calls should be light.');
+    if (liveMode) { renderLive(); return; }
+    if (!loaded) return;
+    var results = search();
+    var q = state.q.trim(), lot = state.lot.trim();
+    var browsing = !q && !lot;
+    var total = DATA.length.toLocaleString();
+    var lotHits = results.filter(function (r) { return r.lotHit; }).length;
+    el('count').innerHTML = browsing
+      ? 'Newest first. <b>' + results.length.toLocaleString() + '</b> FDA drug recalls since 2019' +
+        (results.length < DATA.length ? ' (filtered from ' + total + ')' : '') + '. FDA data as of ' + esc(exportedPretty()) + '.'
+      : '<b>' + results.length.toLocaleString() + '</b> matching recall' + (results.length === 1 ? '' : 's') + ' of ' + total +
+        (alnum(lot).length >= 3 ? '. Lot ' + esc(lot.toUpperCase()) + ' is listed in <b>' + lotHits + '</b>' : '') +
+        '. FDA data as of ' + esc(exportedPretty()) + '.';
+    var html = '';
+    if (browsing) {
+      html += '<div class="hint"><b>On a call:</b> type the drug name (brand or generic), NDC, or company in the first box. ' +
+        'If the patient has the bottle, put the lot number in the second box to see if that lot is part of the recall. ' +
+        'A lot number on its own works too.</div><div class="section-title">Latest FDA drug recalls</div>';
     }
-    // Never let a dead connection look like an all-clear. News alerts still
-    // show, because they matter most exactly when FDA is unreachable.
-    if (otherNew) {
-      el('vsub').textContent += ' Plus ' + otherNew + ' new FDA recall' + (otherNew === 1 ? '' : 's') +
-        ' for drugs not on the watch list, in the Other panel.';
+    var news = newsFor();
+    if (news.length) html += newsCard(news);
+    if (!results.length) {
+      html += '<div class="empty">' + (news.length ? 'No FDA recall record matches yet' : 'No FDA drug recall matches') +
+        (q ? ' "' + esc(q) + '"' : '') + (lot ? ' with lot ' + esc(lot.toUpperCase()) : '') + '.<br>' +
+        'Try the generic name, fewer words, or clear a filter. Recalls FDA has not posted yet will not show here.</div>';
     }
-    if (fdaDown) {
-      verdict('loud', 'Could not reach FDA', recalls.length
-        ? 'This is not an all-clear. News alerts below still loaded, but the FDA database check did not run. Press Check again in a minute.'
-        : 'This is not an all-clear, it means the check did not run. Check the internet connection and press Check again.');
-    }
+    results.slice(0, state.shown).forEach(function (r) { html += card(r); });
+    if (results.length > state.shown) html += '<button class="showmore" type="button" id="more">Show ' + Math.min(PAGE, results.length - state.shown) + ' more</button>';
+    el('results').innerHTML = html;
+    var more = el('more');
+    if (more) more.onclick = function () { state.shown += PAGE; render(); };
+  }
 
-    updateMeta();
-
-    var box = el('results');
-    box.innerHTML = '';
-    var freshList = main.filter(isNew);
-    var seenList = main.filter(function (r) { return !isNew(r); });
-    freshList.forEach(function (r, i) { box.appendChild(cardFor(r, 'f' + i)); });
-    if (seenList.length) {
-      var det = document.createElement('details');
-      det.className = 'reviewed';
-      var sum = document.createElement('summary');
-      sum.textContent = 'Reviewed earlier (' + seenList.length + ')';
-      det.appendChild(sum);
-      var back = document.createElement('button');
-      back.className = 'copyb';
-      back.type = 'button';
-      back.style.margin = '0 0 12px';
-      back.textContent = 'Bring all back';
-      back.addEventListener('click', function () {
-        seenList.forEach(function (r) { markSeen(r, false); });
-        save(LS_SEEN, seen);
-        render();
-      });
-      det.appendChild(back);
-      seenList.forEach(function (r, i) { det.appendChild(cardFor(r, 's' + i)); });
-      box.appendChild(det);
-    }
-
-    // Every other FDA drug recall, so nothing FDA posted is left off. It sits
-    // in its own panel to the right of the board (below it on narrow screens),
-    // open by default on a wide screen and remembering if someone closes it.
-    var panel = el('others');
-    panel.innerHTML = '';
-    panel.style.display = others.length ? '' : 'none';
-    if (others.length) {
-      others.sort(function (a, b) {
-        var an = isNew(a) ? 0 : 1, bn = isNew(b) ? 0 : 1;
-        return an !== bn ? an - bn : (b.posted || '').localeCompare(a.posted || '');
-      });
-      var od = document.createElement('details');
-      od.className = 'reviewed other';
-      od.open = otherOpen === null ? window.matchMedia('(min-width: 1101px)').matches : otherOpen;
-      od.addEventListener('toggle', function () { otherOpen = od.open; });
-      var body = document.createElement('div');
-      body.className = 'panel-body';
-      var os = document.createElement('summary');
-      os.textContent = 'Other FDA drug recalls, not on the watch list (' +
-        (otherNew ? otherNew + ' new, ' : '') + others.length + ' total)';
-      od.appendChild(os);
-      od.appendChild(body);
-      if (otherNew) {
-        var all = document.createElement('button');
-        all.className = 'copyb';
-        all.type = 'button';
-        all.style.margin = '2px 0 10px';
-        all.textContent = 'Mark these seen';
-        all.addEventListener('click', function () {
-          others.forEach(function (r) { markSeen(r, true); });
-          save(LS_SEEN, seen);
-          render();
+  // If the saved copy of FDA's data cannot load, ask FDA directly instead.
+  var liveTimer = null;
+  function renderLive() {
+    var q = state.q.trim();
+    el('count').innerHTML = '<span class="err">Could not load the saved copy of FDA\'s data, so searches go straight to FDA (slower, name or recall number only).</span>';
+    clearTimeout(liveTimer);
+    if (!q) { el('results').innerHTML = '<div class="empty">Type a drug name or recall number to search FDA directly.</div>'; return; }
+    liveTimer = setTimeout(function () {
+      var term = encodeURIComponent(q.replace(/"/g, ''));
+      var url = 'https://api.fda.gov/drug/enforcement.json?search=(product_description:%22' + term +
+        '%22+OR+recall_number:%22' + term + '%22)&sort=report_date:desc&limit=50';
+      fetch(url).then(function (r) { return r.status === 404 ? { results: [] } : r.json(); }).then(function (d) {
+        var lot = alnum(state.lot);
+        var rows = (d.results || []).map(function (x) {
+          var o = x.openfda || {};
+          var r = prep([x.recall_number, x.classification, x.status, x.recalling_firm, x.product_description, x.reason_for_recall,
+            x.code_info, x.recall_initiation_date, x.report_date, x.termination_date || '', x.distribution_pattern,
+            (o.brand_name || []).join('|'), (o.generic_name || []).join('|'), (o.route || []).join('|'), '']);
+          r.lotHit = lot.length >= 3 && r.lotHay.indexOf(lot) !== -1;
+          return r;
         });
-        body.appendChild(all);
-      }
-      others.forEach(function (r, i) { body.appendChild(cardFor(r, 'o' + i)); });
-      panel.appendChild(od);
-    }
+        el('results').innerHTML = rows.length ? rows.map(card).join('') : '<div class="empty">FDA has no drug recall matching "' + esc(q) + '".</div>';
+      }).catch(function () { el('results').innerHTML = '<div class="empty err">Could not reach FDA. Check the connection and try again.</div>'; });
+    }, 450);
   }
 
-  function relTime(iso) {
-    if (!iso) return 'never';
-    var s = (Date.now() - new Date(iso).getTime()) / 1000;
-    if (s < 90) return 'just now';
-    if (s < 3600) return Math.round(s / 60) + ' min ago';
-    if (s < 86400) { var h = Math.round(s / 3600); return h + (h === 1 ? ' hour ago' : ' hours ago'); }
-    var dd = Math.round(s / 86400);
-    return dd + (dd === 1 ? ' day ago' : ' days ago');
+  // ---------- inputs, chips, URL ----------
+  var timer = null;
+  function onInput() {
+    state.q = el('q').value; state.lot = el('lot').value; state.shown = PAGE;
+    el('qf').classList.toggle('has', !!state.q); el('lf').classList.toggle('has', !!state.lot);
+    clearTimeout(timer);
+    timer = setTimeout(function () { render(); syncUrl(); }, 90);
   }
-
-  function updateMeta() {
-    var m = el('meta'), parts = ['Checked ' + relTime(load(LS_LAST, null))], warn = false;
-    if (lastFailed && !fdaDown) { parts.push(lastFailed + ' FDA batch(es) failed, press Check again'); warn = true; }
-    if (hiddenIV) parts.push(hiddenIV + ' IV or infusion recall' + (hiddenIV === 1 ? '' : 's') + ' hidden');
-    if (hiddenComp) parts.push(hiddenComp + ' compounded recall' + (hiddenComp === 1 ? '' : 's') + ' hidden');
-    if (newsUpdated) {
-      var hrs = (Date.now() - new Date(newsUpdated).getTime()) / 3600000;
-      if (hrs > 24) { parts.push('news watch last updated ' + relTime(newsUpdated)); warn = true; }
-    } else if (!newsLoaded && /^https?:/.test(location.protocol)) {
-      parts.push('news watch did not load'); warn = true;
-    }
-    if (listNote) parts.push(listNote);
-    m.textContent = parts.join('  |  ');
-    m.className = warn ? 'meta err' : 'meta';
+  // The search lives in the address bar, so a link can be shared with a colleague.
+  function syncUrl() {
+    var p = new URLSearchParams();
+    if (state.q.trim()) p.set('q', state.q.trim());
+    if (state.lot.trim()) p.set('lot', state.lot.trim());
+    try { history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '')); } catch (e) {}
   }
-
-  // ---- notifications: only fires while the page is open somewhere ----
-  function notifWanted() { return load(LS_NOTIF, false) === true; }
-
-  function updateNotifBtn() {
-    var b = el('notifBtn');
-    if (!('Notification' in window)) { b.style.display = 'none'; return; }
-    b.style.display = '';
-    if (Notification.permission === 'denied') { b.textContent = 'Notifications blocked'; b.disabled = true; }
-    else if (notifWanted() && Notification.permission === 'granted') { b.textContent = 'Notifications on'; b.disabled = false; }
-    else { b.textContent = 'Notify me'; b.disabled = false; }
-  }
-
-  function toggleNotif() {
-    if (!('Notification' in window)) return;
-    if (notifWanted() && Notification.permission === 'granted') {
-      save(LS_NOTIF, false); updateNotifBtn(); return;
-    }
-    Notification.requestPermission().then(function (p) {
-      save(LS_NOTIF, p === 'granted');
-      updateNotifBtn();
-    });
-  }
-
-  function maybeNotify() {
-    if (!('Notification' in window) || Notification.permission !== 'granted' || !notifWanted()) return;
-    var fresh = recalls.filter(function (r) {
-      return !r.other && isNew(r) && !keysOf(r).some(function (k) { return notified[k]; });
-    });
-    if (!fresh.length) return;
-    fresh.forEach(function (r) { keysOf(r).forEach(function (k) { notified[k] = true; }); });
-    save(LS_NOTIFIED, notified);
-    var heavy = fresh.some(function (r) { return r.tier === 'heavy'; });
-    var body = (fresh.length === 1 ? 'New recall: ' : 'New recalls: ') +
-      fresh.map(function (r) { return r.label.split(',')[0]; }).join(', ') +
-      (heavy ? '. Expect calls.' : '.');
-    try {
-      var n = new Notification('Recall Watch', { body: body });
-      n.onclick = function () { window.focus(); };
-    } catch (e) {}
-  }
-
-  function namesOf(arr) {
-    var n = arr.map(function (r) { return r.label.split(',')[0]; })
-      .filter(function (x, i, a) { return a.indexOf(x) === i; });
-    if (n.length <= 2) return n.join(' and ');
-    return n.slice(0, 2).join(', ') + ' and ' + (n.length - 2) + ' more';
-  }
-
-  function cardFor(r, i) {
-    var c = document.createElement('div');
-    c.className = 'card' + (isNew(r) ? ' isnew' : '');
-
-    var row = document.createElement('div');
-    row.className = 'row';
-
-    var name = document.createElement('span');
-    name.className = 'drug';
-    name.textContent = r.label;
-    row.appendChild(name);
-
-    if (isNew(r)) row.appendChild(pill('newp', 'New'));
-    row.appendChild(pill(r.tier === 'heavy' ? 'heavy' : (r.tier === 'spec' ? 'spec' : 'light'),
-      r.other ? 'Not on watch list' : tierLabel(r.tier)));
-    if (r.earlyAlert) {
-      row.appendChild(pill('early', 'Early alert'));
-    } else if (r.cls) {
-      row.appendChild(pill(r.cls === 'Class I' ? 'c1' : (r.cls === 'Class II' ? 'c2' : 'c3'), r.cls));
-    }
-
-    var sp = document.createElement('span');
-    sp.className = 'spacer';
-    row.appendChild(sp);
-
-    var when = document.createElement('span');
-    when.className = 'when';
-    when.textContent = pretty(r.date) + (ago(r.date) ? '  (' + ago(r.date) + ')' : '');
-    row.appendChild(when);
-
-    var why = document.createElement('p');
-    why.className = 'why';
-    why.textContent = r.reason.length > 150 ? r.reason.slice(0, 150) + '...' : r.reason;
-    row.appendChild(why);
-
-    // Where this came from, always visible, so anyone can check it.
-    var src = document.createElement('p');
-    src.className = 'src';
-    src.appendChild(document.createTextNode('Source: ' + r.srcText + (r.earlyAlert ? ' ' : '  |  ')));
-    r.srcLinks.forEach(function (l, i) {
-      if (i) src.appendChild(document.createTextNode(r.earlyAlert ? ', ' : '  |  '));
-      var href = safeLink(l.href);
-      if (href) {
-        var a = document.createElement('a');
-        a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = l.label;
-        src.appendChild(a);
-      } else {
-        src.appendChild(document.createTextNode(l.label));
-      }
-    });
-    if (r.srcMore) src.appendChild(document.createTextNode(' and ' + r.srcMore + ' more'));
-    row.appendChild(src);
-
-    var t = document.createElement('button');
-    t.className = 'toggle';
-    t.type = 'button';
-    t.textContent = 'Details';
-    row.appendChild(t);
-
-    var cp = document.createElement('button');
-    cp.className = 'copyb';
-    cp.type = 'button';
-    cp.textContent = 'Copy alert';
-    cp.addEventListener('click', function () { copyText(alertTextFor(r), cp); });
-    row.appendChild(cp);
-
-    var flip = document.createElement('button');
-    flip.className = 'gotit';
-    flip.type = 'button';
-    flip.textContent = isNew(r) ? 'Got it' : 'Bring back';
-    flip.addEventListener('click', function () {
-      if (isNew(r)) {
-        flip.disabled = true;
-        c.classList.add('leaving');
-        setTimeout(function () {
-          markSeen(r, true);
-          save(LS_SEEN, seen);
-          render();
-        }, 240);
-      } else {
-        markSeen(r, false);
-        save(LS_SEEN, seen);
-        render();
-      }
-    });
-    row.appendChild(flip);
-
-    c.appendChild(row);
-
-    var d = document.createElement('div');
-    d.className = 'details';
-    d.id = 'd' + i;
-    r.rows.forEach(function (pair) {
-      if (!pair[1]) return;
-      var line = document.createElement('div');
-      var b = document.createElement('b');
-      b.textContent = pair[0] + ': ';
-      line.appendChild(b);
-      line.appendChild(document.createTextNode(pair[1]));
-      d.appendChild(line);
-    });
-    if (r.link) {
-      var ll = document.createElement('div');
-      var lb = document.createElement('b');
-      lb.textContent = 'Story: ';
-      ll.appendChild(lb);
-      var a = document.createElement('a');
-      a.href = r.link;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.textContent = 'open the latest story';
-      ll.appendChild(a);
-      d.appendChild(ll);
-    }
-    c.appendChild(d);
-
-    t.addEventListener('click', function () {
-      var open = d.classList.toggle('open');
-      t.textContent = open ? 'Hide' : 'Details';
-    });
-    return c;
-  }
-
-  function pill(cls, text) {
-    var s = document.createElement('span');
-    s.className = 'pill ' + cls;
-    s.textContent = text;
-    return s;
-  }
-
-  // One message, one drug, short enough to read mid-shift.
-  function alertTextFor(r) {
-    var reason = (r.reason || '').trim();
-    if (reason) {
-      reason = reason.charAt(0).toLowerCase() + reason.slice(1);
-      if (reason.length > 90) reason = reason.slice(0, 90) + '...';
-    }
-
-    var parts = [];
-    if (r.earlyAlert) {
-      var title = (r.reason || '').trim();
-      if (title.length > 160) title = title.slice(0, 160) + '...';
-      parts.push('Recall heads up: ' + r.label + ', in the news since ' + pretty(r.date) + '. FDA has not posted the official entry yet.');
-      if (title) parts.push('Headline: "' + title + '".');
-    } else {
-      parts.push('Recall heads up: ' + r.label + (r.cls ? ' (' + r.cls + ')' : '') + ', posted ' + pretty(r.date) + '.');
-      if (reason) parts.push('Reason: ' + reason + '.');
-      if (r.cls === 'Class I') parts.push('That is FDA\'s most serious level.');
-    }
-    if (r.tier === 'heavy') parts.push('It is everywhere, expect calls.');
-    else if (r.tier === 'spec') parts.push('Few patients, but they always call.');
-    parts.push(r.earlyAlert
-      ? 'Source: ' + r.srcFirst + ' news report. Watch fda.gov for the official notice.'
-      : 'Source: ' + r.srcText + '.');
-    return parts.join(' ');
-  }
-
-  function copyText(text, btn) {
-    function flash() {
-      var old = btn.textContent;
-      btn.textContent = 'Copied';
-      setTimeout(function () { btn.textContent = old; }, 1600);
-    }
-    function manual() {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); flash(); } catch (e) {}
-      document.body.removeChild(ta);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(flash, manual);
-    } else { manual(); }
-  }
-
-  // init
-  var savedList = null, listNote = '';
-  try { savedList = localStorage.getItem(LS_LIST); } catch (e) {}
-  if (savedList && savedList.trim()) {
-    // Merge in any default drugs added since this browser last saw the list.
-    var have = {}, added = [], notes = [];
-    savedList.split('\n').forEach(function (l) { have[l.trim().toLowerCase()] = true; });
-    var round = +load(LS_ROUND, 1) || 1;
-    LIST_UPDATES.forEach(function (u) {
-      if (u.round <= round) return;
-      var n = 0;
-      u.drugs.forEach(function (d) {
-        if (!have[d.toLowerCase()]) { added.push(d); have[d.toLowerCase()] = true; n++; }
-      });
-      if (n) notes.push(n + ' ' + u.note);
-    });
-    if (added.length) {
-      savedList = savedList.replace(/\s+$/, '') + '\n' + added.join('\n');
-      save(LS_LIST, savedList);
-      listNote = 'Added ' + notes.join(' and ') + ' to your watch list.';
-    }
-    el('watchlist').value = savedList;
-  } else {
-    el('watchlist').value = DEFAULT_LIST.join('\n');
-  }
-  save(LS_ROUND, String(LIST_ROUND));
-  el('watchlist').addEventListener('input', function () { save(LS_LIST, el('watchlist').value); });
-
-  el('resetBtn').addEventListener('click', function () {
-    el('watchlist').value = DEFAULT_LIST.join('\n');
-    save(LS_LIST, el('watchlist').value);
+  el('q').addEventListener('input', onInput);
+  el('lot').addEventListener('input', onInput);
+  document.querySelectorAll('.clear').forEach(function (b) {
+    b.addEventListener('click', function () { var i = el(b.getAttribute('data-for')); i.value = ''; onInput(); i.focus(); });
   });
-  el('checkBtn').addEventListener('click', check);
-  el('seenBtn').addEventListener('click', function () {
-    recalls.forEach(function (r) { markSeen(r, true); });
-    save(LS_SEEN, seen);
+  el('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
+    if (k === 'status') {
+      state.status = v;
+      document.querySelectorAll('.chip[data-k=status]').forEach(function (c) { c.classList.toggle('on', c === b); });
+    } else if (k === 'cls') {
+      state.cls[v] = !state.cls[v];
+      b.classList.toggle('on', state.cls[v]);
+    } else if (k === 'win') {
+      state.win = state.win ? 0 : +v;
+      b.classList.toggle('on', !!state.win);
+    }
+    state.shown = PAGE;
     render();
   });
-  el('notifBtn').addEventListener('click', toggleNotif);
-  updateNotifBtn();
+  window.addEventListener('scroll', function () { el('searchbar').classList.toggle('scrolled', window.scrollY > 4); }, { passive: true });
 
-  // Keep itself current: recheck on a timer, recheck when the tab comes
-  // back after sitting idle, and keep the checked-ago clock honest.
-  setInterval(check, RECHECK_MS);
-  setInterval(updateMeta, 60000);
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState !== 'visible') return;
-    var last = load(LS_LAST, null);
-    if (!last || (Date.now() - new Date(last).getTime()) > STALE_MS) check();
-    else updateMeta();
-  });
+  var params = new URLSearchParams(location.search);
+  el('q').value = params.get('q') || '';
+  el('lot').value = params.get('lot') || '';
+  state.q = el('q').value; state.lot = el('lot').value;
+  el('qf').classList.toggle('has', !!state.q); el('lf').classList.toggle('has', !!state.lot);
+  if (window.matchMedia('(min-width: 721px)').matches) el('q').focus();
 
-  check(); // check on open, so opening the page is the whole ritual
+  Promise.all([loadData(), loadNews()]).then(render);
 })();
 </script>
 </body>

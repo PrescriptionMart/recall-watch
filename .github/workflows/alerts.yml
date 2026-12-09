@@ -1,4 +1,4 @@
-name: Fetch FDA early alerts
+name: Refresh FDA recall data and news
 
 on:
   schedule:
@@ -24,16 +24,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Fetch FDA announcement feed
+      - name: Fetch recall news
         run: python3 .github/scripts/fetch_alerts.py
+      - name: Refresh the saved copy of FDA's recall data
+        run: python3 .github/scripts/build_recalls.py
       - name: Commit if changed
         id: commit
         run: |
-          if git status --porcelain alerts.json | grep -q .; then
+          if git status --porcelain alerts.json recalls.json | grep -q .; then
             git config user.name "recall-watch-bot"
             git config user.email "noreply@github.com"
-            git add alerts.json
-            git commit -m "Update early alerts feed"
+            git add alerts.json recalls.json
+            git commit -m "Update recall news and FDA data"
             git push
             echo "changed=yes" >> "$GITHUB_OUTPUT"
           else
@@ -46,7 +48,9 @@ jobs:
         run: |
           live=$(curl -sS --max-time 30 "https://prescriptionmart.github.io/recall-watch/alerts.json?t=$(date +%s)" | python3 -c "import sys,json;print(json.load(sys.stdin)['updated'])" 2>/dev/null || echo unknown)
           repo=$(python3 -c "import json;print(json.load(open('alerts.json'))['updated'])")
-          if [ "${{ steps.commit.outputs.changed }}" = "yes" ] || [ "$live" != "$repo" ]; then
+          liverec=$(curl -sS --max-time 60 "https://prescriptionmart.github.io/recall-watch/recalls.json?t=$(date +%s)" | python3 -c "import sys,json;print(json.load(sys.stdin)['exported'])" 2>/dev/null || echo unknown)
+          reporec=$(python3 -c "import json;print(json.load(open('recalls.json'))['exported'])")
+          if [ "${{ steps.commit.outputs.changed }}" = "yes" ] || [ "$live" != "$repo" ] || [ "$liverec" != "$reporec" ]; then
             echo "deploy=yes" >> "$GITHUB_OUTPUT"; echo "publishing (live: $live, repo: $repo)"
           else
             echo "deploy=no" >> "$GITHUB_OUTPUT"; echo "live site already current"
