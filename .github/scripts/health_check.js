@@ -21,6 +21,7 @@
 
 const { chromium } = require('playwright-core');
 const fs = require('fs');
+const { execFileSync } = require('child_process');
 const path = require('path');
 
 const SITE = (process.env.SITE_URL || 'https://prescriptionmart.github.io/recall-watch/').replace(/\/?$/, '/');
@@ -95,10 +96,18 @@ async function fdaBatch(group, from, to) {
     if (!live.alerts.items.length) rec('News watch has stories', false, 'the file is empty', 'warn');
   } catch (e) { rec('News watch is fresh', false, 'could not load the live site: ' + e.message); }
 
-  const repoHtml = path.join(REPO, 'index.html'), repoAlerts = path.join(REPO, 'alerts.json');
-  if (live && fs.existsSync(repoHtml) && fs.existsSync(repoAlerts)) {
-    const same = s => s.html === fs.readFileSync(repoHtml, 'utf8') &&
-      s.alerts.updated === JSON.parse(fs.readFileSync(repoAlerts, 'utf8')).updated;
+  // Compare against the repo's latest version at the moment of checking, not
+  // the copy this job started with: the news job publishes newer news all day.
+  function latest(name) {
+    try {
+      execFileSync('git', ['-C', REPO, 'fetch', '-q', '--depth=1', 'origin', 'main'], { stdio: 'ignore' });
+      return execFileSync('git', ['-C', REPO, 'show', 'FETCH_HEAD:' + name]).toString();
+    } catch (e) { return fs.readFileSync(path.join(REPO, name), 'utf8'); }
+  }
+  if (live && fs.existsSync(path.join(REPO, 'index.html')) && fs.existsSync(path.join(REPO, 'alerts.json'))) {
+    // Page must match exactly; news may be newer than the repo but never older.
+    const same = s => s.html === latest('index.html') &&
+      s.alerts.updated >= JSON.parse(latest('alerts.json')).updated;
     let ok = same(live);
     if (!ok && !process.env.NO_WAIT) {          // a deploy may be mid-flight; give it a few minutes
       console.log('live site differs from the repo, waiting 4 minutes for any deploy in progress');
