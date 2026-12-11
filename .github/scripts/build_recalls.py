@@ -53,20 +53,69 @@ def ndc11(s):
     return s if re.fullmatch(r"\d{11}", s) else None
 
 
-NDC_RE = re.compile(r"(?<![\d-])(\d{4,5}-\d{3,4}-\d{1,2})(?![\d-])|(?<!\d)(\d{11})(?!\d)")
+NUM_RE = re.compile(r"(?<![A-Za-z\d-])(\d{4,5})[-\s](\d{3,4})(?:[-\s](\d{1,2}))?(?![A-Za-z\d-])|(?<![A-Za-z\d-])(\d{11})(?![A-Za-z\d-])")
+STOP_RE = re.compile(r"\b(?!and\b|or\b|nos?\b|ndcs?\b|numbers?\b)[a-z]{3,}", re.I)
+
+
+def pad_ndc(a, b, c=None):
+    """NDC parts as printed (any of 4-4-2, 5-3-2, 5-4-1, or a mis-typed 4-3-2) -> 11 digits,
+    or a 9-digit labeler+product code when no package code is given."""
+    if len(a) > 5 or len(b) > 4 or (c and len(c) > 2):
+        return None
+    x = a.zfill(5) + b.zfill(4)
+    return x + c.zfill(2) if c else x
+
+
+def text_ndcs(r):
+    """NDCs named in the recall's own text: anything NDC-shaped in the product description,
+    and in the lot text only right after the word NDC (lot text is full of other long numbers)."""
+    out = []
+    prod = r.get("product_description") or ""
+    code = r.get("code_info") or ""
+    spans = [prod, code]
+    for i, text in enumerate(spans):
+        if True:
+            # In the product text, plain space-separated numbers only count right after "NDC".
+            pieces = []
+            for m in re.finditer(r"\bNDCs?\b", text, re.I):
+                tail = text[m.end():m.end() + 160]
+                stop = STOP_RE.search(tail)
+                pieces.append((tail[:stop.start()] if stop else tail, True))
+            pieces.append((text, False))
+        for chunk, after_ndc in pieces:
+            if after_ndc:
+                # "NDC 6898562991": 10 digits with no dashes can be read three ways; keep it as written
+                # and let the page try each reading.
+                for m in re.finditer(r"(?<![A-Za-z\d-])(\d{10})(?![A-Za-z\d-])", chunk):
+                    if m.group(1) not in out:
+                        out.append(m.group(1))
+            for m in NUM_RE.finditer(chunk):
+                if m.group(4):
+                    if not (after_ndc or i == 0):
+                        continue   # an 11-digit number in the lot text is usually a lot, not an NDC
+                    x = m.group(4)
+                else:
+                    raw = m.group(0)
+                    if " " in raw and not after_ndc:
+                        continue
+                    if not m.group(3) and not after_ndc:
+                        continue
+                    x = pad_ndc(m.group(1), m.group(2), m.group(3))
+                if x and x not in out:
+                    out.append(x)
+    return out
 
 
 def ndcs(r):
-    out = set()
+    """(NDCs named in the recall text, other NDCs openFDA links to the same product).
+    openFDA lists every package of the product, often including strengths that were not recalled."""
+    named = text_ndcs(r)
+    other = []
     for n in (r.get("openfda") or {}).get("package_ndc", []) or []:
         x = ndc11(n)
-        if x:
-            out.add(x)
-    for m in NDC_RE.finditer((r.get("product_description") or "") + " " + (r.get("code_info") or "")):
-        x = ndc11(m.group(1) or m.group(2))
-        if x:
-            out.add(x)
-    return sorted(out)
+        if x and x not in named and not any(x.startswith(p) for p in named if len(p) == 9) and x not in other:
+            other.append(x)
+    return sorted(named), sorted(other)
 
 
 def clip(s, n):
@@ -104,9 +153,9 @@ def main():
                         r.get("classification", ""),
                         r.get("status", ""),
                         clip(r.get("recalling_firm"), 120),
-                        clip(r.get("product_description"), 700),
+                        clip(r.get("product_description"), 4000),
                         clip(r.get("reason_for_recall"), 500),
-                        clip(r.get("code_info"), 1500),
+                        clip(r.get("code_info"), 100000),   # never cut lot lists: a cut list gives false "not recalled" answers
                         r.get("recall_initiation_date", ""),
                         r.get("report_date", ""),
                         r.get("termination_date", ""),
@@ -114,7 +163,8 @@ def main():
                         "|".join(sorted(set(o.get("brand_name", []) or []))),
                         "|".join(sorted(set(o.get("generic_name", []) or []))),
                         "|".join(sorted(set(o.get("route", []) or []))),
-                        "|".join(ndcs(r)),
+                        "|".join(ndcs(r)[0]),
+                        "|".join(ndcs(r)[1]),
                     ])
     if len(rows) < 1000:
         raise SystemExit(f"only {len(rows)} recalls parsed, refusing to overwrite recalls.json")
@@ -124,7 +174,7 @@ def main():
         "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "since": SINCE,
         "fields": ["recall_number", "classification", "status", "firm", "product", "reason", "lots",
-                   "initiated", "posted", "terminated", "distribution", "brand", "generic", "route", "ndcs"],
+                   "initiated", "posted", "terminated", "distribution", "brand", "generic", "route", "ndcs", "ndcs_fda"],
         "rows": rows,
     }
     OUT.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")

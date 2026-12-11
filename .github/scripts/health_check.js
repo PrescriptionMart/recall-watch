@@ -78,6 +78,8 @@ const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, 
   try {
     live = await liveState();
     const lagDays = fdaExport ? (Date.parse(fdaExport) - Date.parse(live.recalls.exported)) / 86400000 : 0;
+    const cut = live.recalls.rows.filter(r => /\.\.\.$/.test(r[6] || '')).length;
+    rec('Saved lot lists are complete (none cut short)', cut === 0, cut ? cut + ' recalls have a lot list ending in "...", which can turn a recalled lot green' : 'no lot list cut short');
     rec('Saved copy of FDA data is current', lagDays <= 2,
       'built from FDA export of ' + live.recalls.exported + (fdaExport ? ', FDA latest export ' + fdaExport : '') +
       (lagDays > 2 ? '. The scheduled job has not picked up FDA\'s latest data' : ''));
@@ -161,7 +163,9 @@ const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, 
         text = await search(ndc);
         rec('Search by NDC finds it', text.includes(num), ndc);
       }
-      const lot = ((sample.code_info || '').match(/\b(?=[A-Z0-9-]*\d)[A-Z0-9][A-Z0-9-]{3,14}\b/i) || [])[0];
+      // Split the lot list the same way the page does, and pick a real lot-like code (letters and digits, or 5+ digits), not a date.
+      const lot = (sample.code_info || '').split(/[\s,;:\/()\[\]{}"'&*+=|]+/).map(t => t.replace(/^[.#-]+|[.#-]+$/g, ''))
+        .find(t => /^[A-Z0-9-]{4,20}$/i.test(t) && /\d/.test(t) && (/[A-Z]/i.test(t) || t.replace(/-/g, '').length >= 5) && !/^(?:lot|exp)/i.test(t));
       if (lot) {
         text = await search(word, lot);
         rec('Lot number check says the lot is part of the recall', /is part of this recall/.test(text) && text.includes(num), 'lot ' + lot + ' on ' + num);

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Recall Lookup - Prescription Mart</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B4F8A">
@@ -60,7 +60,7 @@
   .box input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 19px;
     padding: 13px 46px 13px 47px; -webkit-appearance: none; appearance: none; border-radius: 8px; }
   .box input::-webkit-search-cancel-button { display: none; }
-  .box input::placeholder { color: #8C98A6; }
+  .box input::placeholder { color: #66727F; }
   #lot { font-family: var(--mono); font-size: 18px; text-transform: uppercase; letter-spacing: .5px; }
   #lot::placeholder { font-family: var(--font); text-transform: none; letter-spacing: 0; }
   .clear { position: absolute; right: 7px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #EEF1F5; color: var(--muted);
@@ -99,17 +99,28 @@
 
   /* ---------- the lot answer: the one loud thing on the page ---------- */
   .verdict { display: flex; gap: 16px; align-items: center; max-width: 820px; margin: 18px 0 16px; padding: 17px 22px 17px 18px;
-    border-radius: 6px; color: #fff; outline: 2px solid rgba(255,255,255,.55); outline-offset: -7px; transform: rotate(-.5deg);
+    border-radius: 6px; color: #fff; outline: 2px solid rgba(255,255,255,.55); outline-offset: -7px;
     box-shadow: 0 2px 0 rgba(19,38,63,.18), 0 14px 28px -16px rgba(19,38,63,.55); }
   .verdict.hit { background: var(--c1); }
   .verdict.miss { background: var(--ok); }
   .verdict.all { background: var(--c2); color: var(--c2-ink); outline-color: rgba(74,55,0,.35); }
+  .verdict.none { background: #E3E8EE; color: var(--ink); outline-color: rgba(19,38,63,.18); }
+  .vbtn { margin-top: 6px; font-size: 15px; font-weight: 800; background: #fff; color: var(--c1); border: 0; border-radius: 4px; padding: 6px 12px; cursor: pointer; min-height: 36px; }
+  .dym { margin: 4px 0 10px; font-size: 17px; }
+  .dym .more { font-size: 17px; margin: 0 2px; }
+  .r-where { display: block; margin-top: 6px; font-size: 13.5px; font-style: italic; color: var(--muted); }
+  .stk.c0 { background: #E3E8EE; color: var(--ink-2); }
+  .row.c0::before { background: #AEB8C4; }
+  .tosearch { display: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .vbtn.amber { color: var(--c2-ink); }
+  .note { display: block; margin-top: 4px; font-size: 13.5px; color: var(--muted); font-family: var(--font); }
   .verdict svg { flex: 0 0 auto; }
   .verdict .t { font-size: 22px; font-weight: 800; line-height: 1.2; }
   .verdict .t .code { font-size: 1em; }
   .verdict .s { font-size: 15.5px; margin-top: 4px; opacity: .95; }
   .verdict.fresh { animation: stick .3s cubic-bezier(.2, .9, .25, 1.2) both; }
-  @keyframes stick { from { opacity: 0; transform: scale(1.05) rotate(-2.5deg); } to { opacity: 1; transform: rotate(-.5deg); } }
+  @keyframes stick { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
 
   /* ---------- results list (left) and the open recall (right) ---------- */
   .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 20px; align-items: start; }
@@ -161,6 +172,8 @@
   .pane h2 { font-size: 26px; font-weight: 800; line-height: 1.15; letter-spacing: -.2px; margin: 12px 0 2px; }
   .p-gen { font-size: 15px; color: var(--muted); }
   .p-lot { display: flex; gap: 10px; align-items: center; margin-top: 14px; padding: 10px 14px; border-radius: 4px; font-size: 17px; font-weight: 800; }
+  .p-lot svg { flex: 0 0 auto; }
+  .p-lot.all svg { margin-top: 3px; }
   .p-lot.hit { background: var(--c1); color: #fff; }
   .p-lot.miss { background: var(--ok-tint); color: #145436; }
   .p-lot.all { background: #FFF6D9; color: var(--c2-ink); border: 1px solid #EBCB6B; font-size: 16px; align-items: flex-start; }
@@ -173,7 +186,7 @@
   .lots { max-height: 210px; overflow: auto; background: var(--wash); border: 1px solid var(--line-2); border-radius: 4px; padding: 8px 10px; }
   mark { background: var(--hl); color: inherit; border-radius: 2px; padding: 0 2px; box-shadow: 0 0 0 1px #E3C200; }
   .copy { font-size: 13.5px; font-weight: 700; border: 1px solid #C3CEDA; background: #fff; color: var(--navy); border-radius: 4px;
-    padding: 3px 10px; margin-left: 8px; cursor: pointer; vertical-align: 1px; min-height: 30px; }
+    padding: 3px 12px; margin-left: 8px; cursor: pointer; vertical-align: 1px; min-height: 36px; }
   .copy:hover { border-color: var(--navy); }
   .copy.done { background: var(--ok-tint); border-color: #B5DCC5; color: #145436; }
   .p-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-2); }
@@ -259,7 +272,16 @@
     .brandrow h1 { font-size: 19px; }
     .brandrow .asof { font-size: 12.5px; }
     .mark { width: 32px; height: 32px; }
-    .helpbtn { margin-left: 10px; padding: 6px 8px; }
+    .helpbtn { margin-left: 10px; padding: 6px 10px; min-height: 44px; min-width: 44px; justify-content: center; }
+    .chip { min-height: 44px; }
+    .clear { width: 40px; height: 40px; line-height: 40px; right: 4px; }
+    .copy, .closepane { min-height: 44px; }
+    .pane .more { display: inline-block; padding: 8px 0; }
+    /* On a phone the header scrolls away (it would fill a third of the screen); a button brings the search back. */
+    .top { position: relative; top: auto !important; }
+    .tosearch { position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 30; width: 56px; height: 56px; border-radius: 50%;
+      border: 0; background: var(--navy); color: #fff; box-shadow: 0 8px 20px -6px rgba(19,38,63,.6); cursor: pointer; place-items: center; }
+    .tosearch.show { display: grid; }
     .helpbtn .lbl { display: none; }
     dialog#help { width: 100%; max-width: 100%; max-height: 100%; height: 100%; border-radius: 0; }
     .h-head { padding: 14px 16px 10px; } .h-body { padding: 4px 16px 24px; }
@@ -337,6 +359,8 @@
   </div>
 </header>
 
+<div id="announce" class="sr-only" aria-live="polite"></div>
+<button type="button" class="tosearch" id="tosearch" aria-label="Back to search"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
 <main class="wrap">
   <p class="summary" id="summary"></p>
   <div class="count" id="count" aria-live="polite">Loading FDA recall data...</div>
@@ -359,22 +383,22 @@
   <div class="h-body">
     <section id="h-class">
       <h3>Recall class: how serious FDA thinks the problem is</h3>
-      <p>FDA gives every drug recall a class after it reviews the problem. The class rates the product problem, not any one patient.</p>
+      <p>FDA gives every drug recall a class after it reviews the problem. The class rates the product problem, not any one patient. Definitions are quoted from FDA's recall regulation (21 CFR 7.3); the shares are from FDA's drug recalls posted since 2019.</p>
       <div class="cls-grid">
         <div class="cls-card c1"><span class="stk c1">Class I</span><span class="share">The most serious. About 1 in 8 recalls.</span>
-          <p>FDA's definition: using the product could cause serious health problems or death.</p>
+          <p>FDA's definition: "a reasonable probability that the use of, or exposure to, a violative product will cause serious adverse health consequences or death."</p>
           <p class="eg">Common reasons since 2019: bacteria or mold in the product, chemical contamination, a product sold without FDA approval, particles in an injectable, the wrong drug or wrong label in the package.</p></div>
         <div class="cls-card c2"><span class="stk c2">Class II</span><span class="share">The middle level, and most recalls. About 4 in 5.</span>
-          <p>FDA's definition: using the product may cause temporary or medically reversible health problems, or the chance of serious harm is remote.</p>
+          <p>FDA's definition: "use of, or exposure to, a violative product may cause temporary or medically reversible adverse health consequences or where the probability of serious adverse health consequences is remote."</p>
           <p class="eg">Common reasons: manufacturing rules not followed (FDA calls these CGMP deviations), the maker cannot prove an injectable is sterile, impurities above the limit, a drug weaker than its label says, tablets that do not dissolve as they should.</p></div>
         <div class="cls-card c3"><span class="stk c3">Class III</span><span class="share">The least serious. About 1 in 12.</span>
-          <p>FDA's definition: using the product is not likely to cause health problems, but it breaks FDA rules.</p>
+          <p>FDA's definition: "use of, or exposure to, a violative product is not likely to cause adverse health consequences." Violative means the product breaks FDA law.</p>
           <p class="eg">Common reasons: labeling mistakes, or strength or impurity results slightly outside the approved range.</p></div>
       </div>
       <div class="myth"><h4>Easy to get wrong</h4><ul>
         <li><b>Class II does not mean "nothing to worry about."</b> It is FDA's rating of the problem. Whether a patient should keep taking a medicine is a question for a pharmacist, whatever the class.</li>
         <li><b>The same kind of problem can land in different classes.</b> Impurities, for example, show up in all three, because FDA weighs the specific product and how it is used.</li>
-        <li><b>A recall has no class until FDA reviews it,</b> which usually takes a few weeks. Until then it does not appear on this page at all.</li>
+        <li><b>A recall has no class until FDA reviews it,</b> which usually takes a few weeks. FDA almost never posts a recall before classifying it, so until then it will not appear here.</li>
       </ul></div>
     </section>
     <section id="h-level">
@@ -388,7 +412,7 @@
     <section id="h-status">
       <h3>Status</h3>
       <ul><li><b>Ongoing:</b> the recall is still in progress.</li>
-        <li><b>Completed:</b> the company says it has finished. FDA has not closed it yet.</li>
+        <li><b>Completed:</b> the company has recovered or corrected all the product it reasonably could. FDA has not closed the recall yet.</li>
         <li><b>Terminated:</b> FDA has closed the recall because it judged the company did everything reasonable to remove or fix the product. It does not mean the product was cleared, and it is not a new safety finding.</li></ul>
     </section>
     <section id="h-dates">
@@ -401,30 +425,37 @@
     <section id="h-lots">
       <h3>Lot numbers</h3>
       <ul><li>The lot number is printed on the manufacturer's bottle, box or blister pack, usually next to the expiration date. A pharmacy label may not show it.</li>
-        <li>Type it as printed. Dashes, spaces and upper or lower case do not matter.</li>
+        <li>Type it as printed. Dashes, spaces, upper or lower case, and a leading "Lot" do not matter. The whole lot number has to match; part of one does not count.</li>
         <li><b>Red</b> means the lot is listed on an FDA recall.</li>
-        <li><b>Amber "covers all lots"</b> means FDA lists the recall as all lots (often "all lots within expiry") instead of naming lot numbers. Any lot of that product is included if the drug, strength and NDC match and it meets the wording shown.</li>
+        <li><b>Amber "close match"</b> means a recall lists a lot that differs by a character or two, for example 25BL0 and 25BL05. Read the bottle again, one character at a time.</li>
+        <li><b>Amber "does not list specific lots"</b> means FDA lists the recall as all lots (often "all lots within expiry"), or the lot list gives nothing to check against (for example "N/A", or a distributor saying it cannot identify the lot). Any lot of that product could be included if the drug, strength and NDC match.</li>
+        <li>An expiration date typed after the lot ("PK2511 EXP 05/2029") is ignored. Lot ranges such as "J01 through J14" count every lot in the range.</li>
         <li><b>Green</b> means the lot is not on the lot lists FDA has posted for the recalls shown. It does not cover recalls FDA has not posted yet.</li>
+        <li><b>Grey "could not be checked"</b> means nothing matched the drug name, usually a spelling issue, so there was nothing to check the lot against.</li>
         <li>Always check that the drug and strength on the bottle match the recall, since lot numbers can repeat between companies.</li></ul>
     </section>
     <section id="h-ndc">
       <h3>NDCs</h3>
-      <p>The National Drug Code is the 10-digit code on the manufacturer's package, in three parts: the company, the product (drug, strength and form) and the package size. It is written in several patterns (like 76204-030-02), and billing systems often use an 11-digit version. The search accepts any of them. A recall can cover some package sizes and not others, so check the NDC list.</p>
+      <p>The National Drug Code is the 10-digit code on the manufacturer's package, in three parts: the company, the product (drug, strength and form) and the package size. It is written in several patterns (like 76204-030-02), and billing systems often use an 11-digit version. The search accepts the dashed patterns, 10 or 11 digits, and the first two parts on their own (the product code). Two lists can appear on a recall:</p>
+      <ul><li><b>NDCs in the recall</b> are named in the recall itself. These are what was recalled.</li>
+        <li><b>Other NDCs for this product</b> come from FDA's product listing and can include strengths or sizes that were not recalled. A search that matches only one of these says so.</li></ul>
+      <p>About a third of recalls name no NDC at all, so if an NDC search finds nothing, search the drug name before telling a patient there is no recall.</p>
     </section>
     <section id="h-number">
       <h3>Recall number</h3>
-      <p>Each recall has a number like <span class="code">D-0073-2027</span>. D means drug, the middle is FDA's running count, and the year is FDA's fiscal year, which starts October 1. That is why a recall from November 2026 ends in 2027. Use this number when you talk to the manufacturer, the wholesaler or FDA.</p>
+      <p>Each recall has a number like <span class="code">D-0073-2027</span>. D means drug, the middle is FDA's running count, and the year is FDA's fiscal year (it starts October 1) in which FDA classified and posted the recall. That is why a recall posted in November 2026 ends in 2027. The year is not when the company started the recall; use the Started date for that. Use this number when you talk to the manufacturer, the wholesaler or FDA.</p>
     </section>
     <section id="h-tags">
       <h3>Tags and other labels</h3>
       <ul><li><b>IV / infusion:</b> a product given into a vein, like an IV bag.</li>
-        <li><b>Compounded:</b> made by a compounding pharmacy or outsourcing facility, not a drug manufacturer. These are often store-brand or clinic products, like compounded semaglutide.</li>
+        <li><b>Compounded:</b> made by a compounding pharmacy or outsourcing facility, not a drug manufacturer. Compounded semaglutide and tirzepatide are common examples.</li>
         <li><b>In the news:</b> news stories that mention the search. Helpful for early warning, but not official FDA records.</li>
         <li><b>Distribution:</b> where the company shipped the product, from one state to nationwide.</li></ul>
     </section>
     <section id="h-missing">
       <h3>What is not on this page</h3>
       <ul><li>Recalls FDA has not posted yet (see Dates above).</li>
+        <li>Recalls FDA posted before 2019.</li>
         <li>Medical devices, supplements and food. This page covers prescription and over-the-counter drugs.</li>
         <li>Drug shortages, discontinued products, and FDA safety warnings or label changes, which are not recalls.</li>
         <li>Whether we dispensed a product, or to whom. Nothing about patients is on this page.</li></ul>
@@ -468,7 +499,7 @@
       .replace(/\b(Usp|Er|Xr|Sr|Dr|Odt|Hcl|Iv|Ii|Iii)\b/g, function (m) { return m.toUpperCase(); })
       .replace(/\b(\d+(?:\.\d+)?)\s?(Mg|Mcg|Ml|Gm|G)\b/g, function (m, n, u) { return n + ' ' + ({ Mg: 'mg', Mcg: 'mcg', Ml: 'mL', Gm: 'g', G: 'g' })[u]; });
   }
-  function ndcPretty(n) { return n.slice(0, 5) + '-' + n.slice(5, 9) + '-' + n.slice(9); }
+  function ndcPretty(n) { return n.length === 11 ? n.slice(0, 5) + '-' + n.slice(5, 9) + '-' + n.slice(9) : n.length === 9 ? n.slice(0, 5) + '-' + n.slice(5) : n; }
   function safeLink(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
   var decoder = document.createElement('textarea');
   function cleanText(s) { decoder.innerHTML = s || ''; return decoder.value.replace(/\s+/g, ' ').trim(); }
@@ -482,17 +513,19 @@
   var IV_RE = /intravenous|\binfusion (?:bag|solution|container|set)|for (?:iv |intravenous )?infusion|\bpremix|piggyback|\bin (?:0\.9%\s*)?sodium chloride\b|\bin (?:\d+(?:\.\d+)?%\s*)?dextrose\b|flexible container|viaflex|\biv (?:bag|use|push|solution|fluid|injection)/i;
   var COMPOUND_RE = /compound(?:ed|ing|ers?)\b|outsourcing facilit|\b503\s?b\b/i;
   // About 1 in 8 recalls say "All lots within expiry" instead of listing lot numbers.
-  var ALL_LOTS_RE = /\ball (?:remaining |unexpired |in-date |affected )?(?:lots?|lot numbers|lot codes|codes|batches|units|products?|sizes|product codes|strengths)\b(?! (?:listed|below|above|identified|noted))/i;
+  var ALL_LOTS_RE = /\ball (?:(?:remaining|unexpired|in-date|affected|distributed|manufactured|released|shipped|current) )*(?:lots?|lot numbers|lot codes|codes|batches|units|products?|sizes|product codes|strengths)\b(?! (?:listed|below|above|identified|noted))/i;
+  // Recalls whose lot field gives nothing to check against ("N/A", "Unknown", "not able to identify the lot").
+  var NO_LOTS_RE = /^\s*(?:n\/?a|none|unknown|all|miscellaneous)?\.?\s*$|not able to identify|unable to identify|cannot (?:be )?identif|no lot(?: numbers?)?(?: or| listed| on|\.|$)|certain drug products/i;
   var GLP1_RE = /\b(?:semaglutide|tirzepatide)\b/i, GLP1_BRAND_RE = /ozempic|wegovy|rybelsus|mounjaro|zepbound/i;
 
   var CLASS_MEANING = {
-    'Class I': 'The most serious level. Use of the product could cause serious health problems or death.',
-    'Class II': 'Use of the product may cause temporary or medically reversible health problems, or the chance of serious harm is remote.',
-    'Class III': 'Use of the product is not likely to cause health problems, but it breaks FDA rules.'
+    'Class I': 'FDA: there is a reasonable probability that use of, or exposure to, the product will cause serious adverse health consequences or death.',
+    'Class II': 'FDA: use of, or exposure to, the product may cause temporary or medically reversible adverse health consequences, or the probability of serious adverse health consequences is remote.',
+    'Class III': 'FDA: use of, or exposure to, the product is not likely to cause adverse health consequences.'
   };
   var STATUS_MEANING = {
     'Ongoing': 'Still in progress.',
-    'Completed': 'The company says it has finished the recall; FDA has not closed it yet.',
+    'Completed': 'The company has recovered or corrected all the product it reasonably could. FDA has not closed the recall yet.',
     'Terminated': 'FDA has closed the recall.'
   };
 
@@ -500,19 +533,129 @@
   function prep(row) {
     var r = { num: row[0], cls: row[1], status: row[2], firm: row[3], product: row[4], reason: row[5], lots: row[6],
       init: row[7], posted: row[8], term: row[9], dist: row[10], brand: row[11], generic: row[12], route: row[13],
-      ndcs: row[14] ? row[14].split('|') : [] };
+      ndcs: row[14] ? row[14].split('|') : [], ndcsFda: row[15] ? row[15].split('|') : [] };
+    r.id = r.num || ('pending-' + alnum(r.firm + r.init + r.product.slice(0, 30)));
     var brand = r.brand.split('|')[0], generic = r.generic.split('|')[0];
     var lead = r.product.split(/,|;|\(| - /)[0].trim();
     if (lead.length > 70) lead = lead.slice(0, 67) + '...';
     r.name = brand ? titleish(brand) : titleish(lead || generic || 'Unnamed product');
     r.sub = brand && generic && generic.toLowerCase() !== brand.toLowerCase() ? titleish(generic) : '';
     r.hay = (r.product + ' ' + r.firm + ' ' + r.brand + ' ' + r.generic + ' ' + r.num + ' ' + r.reason).toLowerCase();
-    r.lotHay = alnum(r.lots + ' ' + r.product);
-    r.allLots = ALL_LOTS_RE.test(r.lots);
+    r.nameHay = (r.product + ' ' + r.brand + ' ' + r.generic).toLowerCase();
+    r.firmHay = r.firm.toLowerCase();
+    r.lotMap = lotTokens(r);
+    r.noLots = NO_LOTS_RE.test(r.lots || '');
+    r.allLots = r.noLots || ALL_LOTS_RE.test(r.lots);
     r.tags = [];
     if (IV_RE.test(r.product) || /INTRAVENOUS/.test(r.route)) r.tags.push('IV / infusion');
     if (COMPOUND_RE.test(r.product + ' ' + r.firm) || (GLP1_RE.test(r.product) && !GLP1_BRAND_RE.test(r.product))) r.tags.push('Compounded');
     return r;
+  }
+
+  // Lot numbers are matched whole. "25BL0" matches the listed lot 25BL0, never part of 125BL07, never a run
+  // of characters across two neighbouring lots, and never an expiration date. Product text only contributes
+  // code-like pieces (letters and digits), never plain numbers such as strengths.
+  var DATE_WORD = /^(?:exp\w*|expir\w*|bud|beyond|use|by|best|date|dated|mfg|manufactured|jan\w*|feb\w*|mar\w*|apr\w*|may|jun\w*|jul\w*|aug\w*|sep\w*|oct\w*|nov\w*|dec\w*)$/i;
+  var STOP_WORD = /^(?:lots?|batch(?:es)?|numbers?|nos?|codes?|and|or|all|within|expiry|ndcs?|through|thru|to|the|of|with|units?)$/i;
+  function lotTokens(r) {
+    var map = {};
+    function add(a, orig) { if (a.length >= 3 && !map[a]) map[a] = orig; }
+    var noDigits = !/\d/.test(r.lots || '');
+    [r.lots, r.product].forEach(function (text, ix) {
+      var re = /[^\s,;:\/()\[\]{}"'&*+=|]+/g, mm, last = 0, prev = null, dateCtx = false, toks = [];
+      text = text || '';
+      while ((mm = re.exec(text))) {
+        var gap = text.slice(last, mm.index); last = re.lastIndex;
+        var p = mm[0].replace(/^[.#\-]+|[.#\-]+$/g, '').replace(/^(?:lots?|batch(?:es)?|no)\.?#/i, '');
+        var a = alnum(p);
+        if (/[,;]/.test(gap)) dateCtx = false;                      // a new item in the list
+        if (!a) { prev = null; continue; }
+        if (DATE_WORD.test(p)) { dateCtx = true; prev = null; continue; }
+        var digitsOnly = /^\d+$/.test(a);
+        if (dateCtx && (digitsOnly || /^\d[\d-]*$/.test(p))) { prev = null; continue; }   // the date after "Exp"
+        dateCtx = false;
+        var year = digitsOnly && a.length === 4 && +a >= 1990 && +a <= 2039;
+        var looksLot = !STOP_WORD.test(p) && !year && (/\d/.test(a) || (ix === 0 && noDigits && a.length >= 4));
+        if (looksLot && (ix === 0 || (/\d/.test(a) && /[A-Z]/.test(a)))) {
+          add(a, p);
+          toks.push(p);
+          // "1234 01" printed with a space: join two lot-like pieces separated only by spaces.
+          if (ix === 0 && prev && /^\s+$/.test(gap) && (prev.a + a).length <= 16) add(prev.a + a, prev.p + ' ' + p);
+          prev = { a: a, p: p };
+        } else {
+          toks.push(p);
+          prev = null;
+        }
+      }
+      // Ranges such as "J01 through J14".
+      for (var i = 1; i + 1 < toks.length; i++) {
+        if (!/^(?:through|thru|to)$/i.test(toks[i])) continue;
+        var x = toks[i - 1].match(/^([A-Za-z\-]*)(\d+)$/), y = toks[i + 1].match(/^([A-Za-z\-]*)(\d+)$/);
+        if (!x || !y || x[1].toUpperCase() !== y[1].toUpperCase() || x[2].length !== y[2].length) continue;
+        var from = +x[2], to = +y[2];
+        if (to <= from || to - from > 500) continue;
+        for (var n = from; n <= to; n++) { var lotN = x[1] + String(n).padStart(x[2].length, '0'); add(alnum(lotN), lotN); }
+      }
+    });
+    return map;
+  }
+  // What the agent typed, minus a leading "Lot" or "Lot #".
+  var LOT_PREFIX = /^\s*(?:lot|batch)(?:\s*(?:no\.?|number|#))?(?:\s*[:#.]\s*|\s+)/i;
+  // What was typed, minus a leading "Lot", and minus an expiration date typed after it ("PK2511 EXP 05/2029").
+  function lotText(s) {
+    return (s || '').replace(LOT_PREFIX, '').replace(/\s*\b(?:exp\w*|expir\w*|bud|use by|best by)\b.*$/i, '')
+      .replace(/\s+\d{1,2}[\/\-.]\d{1,2}(?:[\/\-.]\d{2,4})?\s*$/, '').replace(/\s+\d{1,2}[\/\-.]\d{4}\s*$/, '').trim().toUpperCase();
+  }
+  function lotKey(s) { return alnum(lotText(s)); }
+  // Exact match, or a close one (one lot contains the other, at most 2 characters different in length).
+  function lotMatch(r, lot) {
+    if (lot.length < 3) return null;
+    if (r.lotMap[lot]) return { exact: true, tok: r.lotMap[lot] };
+    if (lot.length < 4) return null;
+    for (var a in r.lotMap) {
+      if (a.length >= 4 && Math.abs(a.length - lot.length) <= 2 && (a.indexOf(lot) !== -1 || lot.indexOf(a) !== -1)) return { exact: false, tok: r.lotMap[a] };
+    }
+    return null;
+  }
+  function setLot(r, lot, q) {
+    var m = lotMatch(r, lot);
+    r.lotHit = !!(m && m.exact);
+    r.lotNear = m && !m.exact ? m.tok : '';
+    r.allHit = !!q && lot.length >= 3 && !m && r.allLots;
+    return m;
+  }
+
+  // "Did you mean": closest drug words to a misspelled search, from the names in FDA's data.
+  var VOCAB = null;
+  function edits(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i]; var best = i;
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (cur[j] < best) best = cur[j];
+      }
+      if (best > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function suggest(q) {
+    var words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length || words.length > 3 || !DATA.length) return [];
+    if (!VOCAB) {
+      VOCAB = {};
+      DATA.forEach(function (r) {
+        (r.brand + ' ' + r.generic + ' ' + r.name).toLowerCase().split(/[^a-z]+/).forEach(function (w) { if (w.length >= 4) VOCAB[w] = (VOCAB[w] || 0) + 1; });
+      });
+    }
+    var w = words[words.length - 1], max = w.length >= 8 ? 2 : 1, found = [];
+    if (w.length < 4) return [];
+    for (var v in VOCAB) { var d = edits(w, v, max); if (d <= max) found.push([v, d, VOCAB[v]]); }
+    found.sort(function (a, b) { return a[1] - b[1] || b[2] - a[2]; });
+    return found.slice(0, 3).map(function (f) { return words.slice(0, -1).concat(f[0]).join(' '); });
   }
 
   function loadData() {
@@ -557,43 +700,65 @@
     if (digits.length === 11) return [digits];
     if (digits.length === 10) return ['0' + digits, digits.slice(0, 5) + '0' + digits.slice(5), digits.slice(0, 9) + '0' + digits.slice(9)];
     if (digits.length === 9) return [digits];
+    if (digits.length === 8) return ['0' + digits, digits.slice(0, 5) + '0' + digits.slice(5)];   // product code: 4-4 or 5-3
     return null;
   }
+  // A stored NDC is 11 digits, a 9-digit product code, or 10 digits as printed (three possible readings).
+  function ndcReadings(n) {
+    return n.length === 10 ? ['0' + n, n.slice(0, 5) + '0' + n.slice(5), n.slice(0, 9) + '0' + n.slice(9)] : [n];
+  }
+  function ndcIn(list, cands) {
+    return list.some(function (n) {
+      return ndcReadings(n).some(function (x) { return cands.some(function (c) { return x.indexOf(c) === 0 || (x.length < c.length && c.indexOf(x) === 0); }); });
+    });
+  }
 
-  function search() {
-    var q = state.q.trim().toLowerCase(), lot = alnum(state.lot);
+  // Accepts D-0073-2027, d-73-2027 or D00732027.
+  function recallNum(q) {
+    var m = q.match(/^([dfz])-?0*(\d{1,4})-?(\d{4})$/i);
+    return m ? (m[1] + '-' + ('000' + m[2]).slice(-4) + '-' + m[3]).toLowerCase() : '';
+  }
+  function cleanQuery(s) { return s.replace(/^\s*ndc\b[\s#:.-]*/i, ''); }
+  function search(bare) {
+    var q = cleanQuery(state.q).trim().toLowerCase(), lot = lotKey(state.lot);
     var tokens = q.split(/\s+/).filter(Boolean);
-    var ndc = ndcCandidates(state.q);
-    var isNum = /^[dfz]-\d{4}-\d{4}$/i.test(q);
+    var ndc = ndcCandidates(cleanQuery(state.q));
+    var num = recallNum(q), isNum = !!num;
     var minPosted = state.win ? ymdDaysAgo(state.win) : '', recentCut = ymdDaysAgo(30);
     var clsOn = Object.keys(state.cls).filter(function (k) { return state.cls[k]; });
     var out = [];
-    for (var i = 0; i < DATA.length; i++) {
-      var r = DATA[i];
-      if (state.status === 'ongoing' && r.status !== 'Ongoing') continue;
-      if (clsOn.length && clsOn.indexOf(r.cls) === -1) continue;
-      if (minPosted && r.posted < minPosted) continue;
-      if (state.recent && r.posted < recentCut) continue;
+    var SRC = liveMode ? LIVE : DATA;
+    for (var i = 0; i < SRC.length; i++) {
+      var r = SRC[i];
+      if (!bare) {
+        if (state.status === 'ongoing' && r.status !== 'Ongoing') continue;
+        if (clsOn.length && clsOn.indexOf(r.cls) === -1) continue;
+        if (minPosted && r.posted < minPosted) continue;
+        if (state.recent && r.posted < recentCut) continue;
+      }
       var score = 0;
+      r.where = '';
       if (q) {
         if (isNum) {
-          if (r.num.toLowerCase() !== q) continue;
+          if (r.num.toLowerCase() !== num) continue;
           score = 1000;
         } else if (ndc) {
-          var hit = r.ndcs.some(function (n) { return ndc.some(function (c) { return n.indexOf(c) === 0; }); });
-          if (!hit) continue;
-          score = 500;
+          if (ndcIn(r.ndcs, ndc)) score = 500;
+          else if (ndcIn(r.ndcsFda, ndc)) { score = 300; r.where = 'ndcfda'; }
+          else continue;
         } else {
           var all = true;
           for (var t = 0; t < tokens.length; t++) if (r.hay.indexOf(tokens[t]) === -1) { all = false; break; }
           if (!all) continue;
-          score = r.name.toLowerCase().indexOf(tokens[0]) !== -1 ? 50 : 10;
+          var inName = tokens.every(function (t) { return r.nameHay.indexOf(t) !== -1; });
+          r.where = inName ? '' : tokens.every(function (t) { return r.nameHay.indexOf(t) !== -1 || r.firmHay.indexOf(t) !== -1; }) ? 'company' : 'reason';
+          score = inName ? (r.name.toLowerCase().indexOf(tokens[0]) !== -1 ? 60 : 50) : r.where === 'company' ? 20 : 10;
         }
       }
-      r.lotHit = lot.length >= 3 && r.lotHay.indexOf(lot) !== -1;
-      r.allHit = !!q && lot.length >= 3 && !r.lotHit && r.allLots;
-      if (!q && lot.length >= 3 && !r.lotHit) continue;     // a lot number on its own
+      var m = setLot(r, lot, q);
+      if (!q && lot.length >= 3 && !m) continue;     // a lot number on its own
       if (r.lotHit) score += 2000;
+      if (r.lotNear) score += 1800;
       if (r.allHit) score += 1500;
       if (r.status === 'Ongoing') score += 5;
       r.score = score;
@@ -605,7 +770,7 @@
 
   function newsFor() {
     var q = state.q.trim().toLowerCase();
-    if (!q || ndcCandidates(state.q) || /^[dfz]-\d{4}-\d{4}$/i.test(q)) return [];
+    if (!q || ndcCandidates(cleanQuery(state.q)) || recallNum(q)) return [];
     var tokens = q.split(/\s+/), cutoff = ymdDaysAgo(60);
     return NEWS.filter(function (n) {
       return n.date >= cutoff && tokens.every(function (t) { return n.hay.indexOf(t) !== -1; });
@@ -623,29 +788,34 @@
   function highlightLot(text, lot) {
     var safe = esc(text);
     if (!lot || lot.length < 3) return safe;
-    var pat = lot.split('').map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('[^A-Za-z0-9]?');
-    return safe.replace(new RegExp('(' + pat + ')', 'gi'), '<mark>$1</mark>');
+    var pat = lot.split('').map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('[^A-Za-z0-9]{0,2}');
+    return safe.replace(new RegExp('(^|[^A-Za-z0-9])(' + pat + ')(?![A-Za-z0-9])', 'gi'), '$1<mark>$2</mark>');
   }
-  function clsKey(c) { return c === 'Class I' ? 'c1' : c === 'Class II' ? 'c2' : 'c3'; }
+  function clsKey(c) { return c === 'Class I' ? 'c1' : c === 'Class II' ? 'c2' : c === 'Class III' ? 'c3' : 'c0'; }
+  function markKey(r, lot) { return r.lotNear ? alnum(r.lotNear) : lot; }
   var ICON_ALL = ICON_HIT.replace('stroke="#fff"', 'stroke="#4A3700"');
+  var ICON_NONE = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#34465E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><path d="M12 17.4h.01"/></svg>';
   function allWording(r) { var t = (r.lots || '').replace(/\s+/g, ' ').trim(); return t.length > 90 ? t.slice(0, 87) + '...' : t; }
-  function lotShown() { return esc(state.lot.trim().toUpperCase()); }
+  function lotShown() { return esc(lotText(state.lot)); }
   function status(r) {
     return '<span class="st' + (r.status === 'Ongoing' ? ' on' : '') + '"><i></i>' + esc(r.status || 'Status unknown') + '</span>';
   }
 
   function row(r) {
-    var lot = alnum(state.lot), k = clsKey(r.cls), sel = r.num === state.sel;
-    var h = '<button type="button" class="row ' + k + (r.lotHit ? ' lothit' : r.allHit ? ' allhit' : '') + (sel ? ' sel' : '') + '" data-id="' + esc(r.num) + '"' +
+    var lot = lotKey(state.lot), k = clsKey(r.cls), sel = r.id === state.sel;
+    var h = '<button type="button" class="row ' + k + (r.lotHit ? ' lothit' : (r.allHit || r.lotNear) ? ' allhit' : '') + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '"' +
       (WIDE.matches ? ' aria-pressed="' + sel + '"' : ' aria-expanded="' + sel + '"') + '>' +
       '<span class="r-main"><span class="r-name">' + esc(r.name) + '</span>' + (r.sub ? '<span class="r-gen">' + esc(r.sub) + '</span>' : '') +
       '<span class="r-why">' + esc(r.reason || 'Reason not stated') + '</span>' +
       '<span class="r-meta"><span class="firm">' + esc(r.firm) + '</span><span>Started ' + esc(nice(r.init)) + '</span>' +
-      '<span class="code">' + esc(r.num) + '</span></span>';
+      (r.num ? '<span class="code">' + esc(r.num) + '</span>' : '') + '</span>' +
+      (r.where ? '<span class="r-where">' + ({ company: 'Matched on the company name', reason: 'Matched in the reason for recall, not the product name',
+        ndcfda: 'Matched an NDC FDA links to this product, not one named in the recall. Check the strength and size.' })[r.where] + '</span>' : '');
     if (lot.length >= 3) {
       h += r.lotHit
         ? '<span class="r-lot hit">' + DOT_HIT + 'Lot ' + lotShown() + ' is part of this recall</span>'
-        : r.allHit ? '<span class="r-lot all">' + DOT_HIT + 'Covers all lots: "' + esc(allWording(r)) + '"</span>'
+        : r.lotNear ? '<span class="r-lot all">' + DOT_HIT + 'Close match: FDA lists lot <span class="code">' + esc(r.lotNear) + '</span></span>'
+        : r.allHit ? '<span class="r-lot all">' + DOT_HIT + (r.noLots ? 'No usable lot list: "' : 'Covers all lots: "') + esc(allWording(r)) + '"</span>'
         : '<span class="r-lot miss">' + DOT_OK + 'Lot ' + lotShown() + ' is not on this recall\'s lot list</span>';
     }
     h += '</span><span class="r-side">' + (r.cls ? '<span class="stk ' + k + '">' + esc(r.cls) + '</span>' : '') + status(r) +
@@ -655,7 +825,7 @@
   }
 
   function paneBody(r) {
-    var lot = alnum(state.lot), k = clsKey(r.cls);
+    var lot = lotKey(state.lot), k = clsKey(r.cls);
     var h = '<div class="pane-in"><div class="p-top">' + (r.cls ? '<span class="stk big ' + k + '">' + esc(r.cls) + '</span>' : '') + status(r) +
       r.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') +
       (WIDE.matches ? '' : '<button type="button" class="closepane" data-close="1">Close</button>') + '</div>' +
@@ -663,16 +833,21 @@
     if (lot.length >= 3 && WIDE.matches) {
       h += r.lotHit
         ? '<div class="p-lot hit">' + DOT_HIT + '<span>Lot <span class="code">' + lotShown() + '</span> is part of this recall</span></div>'
-        : r.allHit ? '<div class="p-lot all">' + DOT_HIT + '<span>This recall covers all lots, not specific lot numbers. Lot <span class="code">' + lotShown() +
-          '</span> is included if the drug, strength and NDC match the bottle and it fits FDA\'s wording: "' + esc(allWording(r)) + '"</span></div>'
+        : r.lotNear ? '<div class="p-lot all">' + DOT_HIT + '<span>Not an exact match. This recall lists lot <span class="code">' + esc(r.lotNear) +
+          '</span>, very close to <span class="code">' + lotShown() + '</span>. Read the lot on the bottle again, one character at a time.</span></div>'
+        : r.allHit ? '<div class="p-lot all">' + DOT_HIT + '<span>' + (r.noLots ? 'This recall gives no lot numbers to check against' : 'This recall covers all lots, not specific lot numbers') +
+          '. Lot <span class="code">' + lotShown() + '</span> could be included if the drug, strength and NDC match the bottle. FDA\'s wording: "' + esc(allWording(r)) + '"</span></div>'
         : '<div class="p-lot miss">' + DOT_OK + '<span>Lot <span class="code">' + lotShown() + '</span> is not on this recall\'s lot list</span></div>';
     }
     h += '<p class="p-why">' + esc(r.reason || 'Reason not stated') + '</p><dl>' +
-      '<dt>Recall number</dt><dd><span class="code">' + esc(r.num) + '</span><button type="button" class="copy" data-copy="' + esc(r.num) + '">Copy</button></dd>' +
-      '<dt>Lot numbers</dt><dd><div class="lots code">' + highlightLot(r.lots || 'Not listed', lot) + '</div>' +
-        (r.allLots ? '<button type="button" class="more" data-help="lots">What "all lots" means</button>' : '') + '</dd>' +
-      (r.ndcs.length ? '<dt>NDCs</dt><dd><span class="code">' + r.ndcs.map(ndcPretty).join(', ') + '</span><button type="button" class="more" data-help="ndc">Reading an NDC</button></dd>' : '') +
-      '<dt>Product</dt><dd>' + highlightLot(r.product, lot) + '</dd>' +
+      '<dt>Recall number</dt><dd>' + (r.num ? '<span class="code">' + esc(r.num) + '</span><button type="button" class="copy" data-copy="' + esc(r.num) + '">Copy</button>'
+        : 'None yet. FDA has not classified this recall.') + '</dd>' +
+      '<dt>Lot numbers</dt><dd><div class="lots code">' + highlightLot(r.lots || 'Not listed', markKey(r, lot)) + '</div>' +
+        (r.allLots ? '<button type="button" class="more" data-help="lots">What this means</button>' : '') + '</dd>' +
+      (r.ndcs.length ? '<dt>NDCs in the recall</dt><dd><span class="code">' + r.ndcs.map(ndcPretty).join(', ') + '</span><button type="button" class="more" data-help="ndc">Reading an NDC</button></dd>' : '') +
+      (r.ndcsFda.length ? '<dt>' + (r.ndcs.length ? 'Other NDCs for this product' : 'NDCs for this product') + '</dt><dd><span class="code">' + r.ndcsFda.map(ndcPretty).join(', ') +
+        '</span><span class="note">From FDA\'s product listing, not named in the recall text. Can include strengths or sizes that were not recalled.</span></dd>' : '') +
+      '<dt>Product</dt><dd>' + highlightLot(r.product, markKey(r, lot)) + '</dd>' +
       '<dt>Company</dt><dd>' + esc(r.firm) + '</dd>' +
       '<dt>Dates</dt><dd>Recall started ' + esc(nice(r.init)) + ' (' + esc(ago(r.init)) + '). FDA posted it ' + esc(nice(r.posted)) + '.' +
         (r.term ? ' Closed ' + esc(nice(r.term)) + '.' : '') + '</dd>' +
@@ -682,8 +857,8 @@
         ' <button type="button" class="more" data-help="status">About statuses</button></dd>' +
       '<dt>Who has to act</dt><dd>Not in FDA\'s data. See the recall letter or wholesaler notice. <button type="button" class="more" data-help="level">Recall levels</button></dd>' +
       (r.dist ? '<dt>Distribution</dt><dd>' + esc(r.dist) + '</dd>' : '') +
-      '</dl><div class="p-links"><a target="_blank" rel="noopener" href="https://api.fda.gov/drug/enforcement.json?search=recall_number:%22' +
-        encodeURIComponent(r.num) + '%22">Open the FDA record</a><a target="_blank" rel="noopener" href="https://www.accessdata.fda.gov/scripts/ires/index.cfm">FDA Enforcement Report search</a></div></div>';
+      '</dl><div class="p-links">' + (r.num ? '<a target="_blank" rel="noopener" href="https://api.fda.gov/drug/enforcement.json?search=recall_number:%22' +
+        encodeURIComponent(r.num) + '%22">FDA\'s data record</a>' : '') + '<a target="_blank" rel="noopener" href="https://www.accessdata.fda.gov/scripts/ires/index.cfm">FDA Enforcement Report search</a></div></div>';
     return h;
   }
 
@@ -691,8 +866,10 @@
     return '<div class="pane-in guide"><h2>On a call</h2><ol>' +
       '<li><b>Type what the patient names.</b>Brand or generic, part of the name, the NDC, the company or a recall number.</li>' +
       '<li><b>Ask for the lot number if they have the original bottle or box.</b>Type it on the right, exactly as printed. A lot number on its own works too.</li>' +
-      '<li><b>Read the answer.</b>Red means that lot is on an FDA recall. Green means it is not on any recall FDA has posted.</li></ol>' +
-      '<div class="demo"><span style="background:var(--c1)">On a recall</span><span style="background:var(--ok)">Not on a recall</span></div>' +
+      '<li><b>Read the answer.</b>Red: the lot is on an FDA recall. Amber: look closer, either a lot that differs by a character or a recall that covers all lots. ' +
+        'Green: not on the lot lists of the recalls found. Grey: the drug name matched nothing, so the lot could not be checked.</li></ol>' +
+      '<div class="demo"><span style="background:var(--c1)">On a recall</span><span style="background:var(--c2);color:var(--c2-ink);outline-color:rgba(74,55,0,.35)">Look closer</span>' +
+        '<span style="background:var(--ok)">Not on a recall</span><span style="background:#E3E8EE;color:var(--ink);outline-color:rgba(19,38,63,.18)">Could not check</span></div>' +
       '<p class="keys">Press <span class="code">/</span> to jump to the search box, <span class="code">&uarr;</span> <span class="code">&darr;</span> to move through results, ' +
       '<span class="code">Esc</span> to clear. Every search has its own link, so you can paste it to a colleague.</p>' +
       '<p class="learn">New to recalls? <button type="button" class="more" data-help="top">How to read a recall</button> covers Class I vs II vs III, statuses, lot numbers and what this page leaves out.</p></div>';
@@ -753,55 +930,97 @@
   // Picks which recall is open. Wide screens always show the best match beside the list;
   // phones open one only when the answer is clear (a lot match or a single result).
   function chooseSel(results, searching) {
-    var keep = state.sel && results.some(function (r) { return r.num === state.sel; });
+    var keep = state.sel && results.some(function (r) { return r.id === state.sel; });
     if (!state.autoSel && (keep || !state.sel)) return;
     state.sel = null; state.autoSel = true;
     if (!results.length || !searching) return;
-    if (WIDE.matches || results[0].lotHit || results[0].allHit || results.length === 1) state.sel = results[0].num;
+    if (WIDE.matches || results[0].lotHit || results[0].lotNear || results[0].allHit || results.length === 1) state.sel = results[0].id;
   }
 
   function render() {
-    if (liveMode) { renderLive(); return; }
-    if (!loaded) return;
+    if (!loaded && !liveMode) return;
+    if (liveMode) liveFetch();
     syncChips();
     var results = search();
-    var q = state.q.trim(), lotRaw = state.lot.trim(), lot = alnum(lotRaw);
+    var q = state.q.trim(), lotRaw = state.lot.trim(), lot = lotKey(lotRaw);
     var browsing = !q && !lotRaw;
-    summary(browsing);
+    if (liveMode && (!q || liveBusy || liveErr)) results = [];
+    summary(browsing && !liveMode);
     chooseSel(results, !browsing);
     el('count').innerHTML = browsing
       ? (state.recent ? '<b>' + results.length + '</b> recalls FDA posted in the last 30 days'
         : 'Latest FDA drug recalls, newest first' + (results.length < DATA.length ? ': <b>' + results.length.toLocaleString() + '</b> match the filters' : ''))
       : '<b>' + results.length.toLocaleString() + '</b> matching recall' + (results.length === 1 ? '' : 's');
+    if (liveMode) el('count').innerHTML = '<span class="err">The saved copy of FDA\'s data did not load, so searches go straight to FDA: slower, drug name, NDC or recall number only, newest 100 matches.</span> ' +
+      (q && !liveBusy && !liveErr ? '<b>' + results.length + '</b> matching recall' + (results.length === 1 ? '' : 's') : '');
     el('asof').innerHTML = checkedPretty();
     el('asof').title = 'FDA\'s latest weekly data: ' + exportedPretty() + '. FDA posts new drug recalls once a week.';
 
     var top = '';
-    if (lot.length >= 3) {
-      var hits = results.filter(function (r) { return r.lotHit; }).length;
-      var alls = results.filter(function (r) { return r.allHit; }).length;
-      var who = q ? ' matching "' + esc(q) + '"' : '';
-      var key = (hits ? 'hit' : alls ? 'all' : 'miss') + '|' + lot + '|' + q;
-      top = !hits && alls
-        ? '<div class="verdict all" role="status">' + ICON_ALL + '<div><div class="t">' + alls + ' recall' + (alls === 1 ? '' : 's') + who + (alls === 1 ? ' covers' : ' cover') +
-          ' all lots</div><div class="s">FDA lists ' + (alls === 1 ? 'it' : 'them') + ' as all lots instead of lot numbers, so lot <span class="code">' + esc(lotRaw.toUpperCase()) +
-          '</span> is included if the drug, strength and NDC match the bottle. Check the wording on the recall below.</div></div></div>'
-        : hits
-        ? '<div class="verdict hit" role="status">' + ICON_HIT + '<div><div class="t">Lot <span class="code">' + esc(lotRaw.toUpperCase()) + '</span> is part of ' +
-          hits + ' recall' + (hits === 1 ? '' : 's') + who + '</div><div class="s">It is listed first. Check the drug and strength match the patient\'s bottle.</div></div></div>'
-        : '<div class="verdict miss" role="status">' + ICON_OK + '<div><div class="t">Lot <span class="code">' + esc(lotRaw.toUpperCase()) + '</span> is not on any FDA recall' +
-          who + '</div><div class="s">Based on FDA\'s posted lot lists. A recall FDA has not posted yet will not show here.' +
-          (q ? '' : ' Add the drug name too: some recalls cover all lots without listing numbers.') + '</div></div></div>';
-      if (key !== lastVerdict) top = top.replace('class="verdict ', 'class="verdict fresh ');
+    if (lot.length >= 3 && !(liveMode && (!q || liveBusy || liveErr))) {
+      var count = function (f) { return results.filter(f).length; };
+      var hits = count(function (r) { return r.lotHit; }), near = count(function (r) { return !!r.lotNear; }), alls = count(function (r) { return r.allHit; });
+      var filtered = state.status !== 'all' || state.win || state.recent || Object.keys(state.cls).some(function (k) { return state.cls[k]; });
+      var hidden = 0, hiddenLook = 0;
+      if (!hits && filtered && !liveMode) {
+        var bare = search(true);
+        hidden = bare.filter(function (r) { return r.lotHit; }).length;
+        hiddenLook = bare.filter(function (r) { return r.lotNear || r.allHit; }).length - near - alls;
+        search();
+      }
+      var who = q ? ' matching "' + esc(q) + '"' : '', L = '<span class="code">' + esc(lotText(lotRaw)) + '</span>';
+      var plural = function (n, a, b) { return n + ' ' + (n === 1 ? a : b); };
+      var kind, t, sub;
+      if (hits) {
+        kind = 'hit'; t = 'Lot ' + L + ' is part of ' + plural(hits, 'recall', 'recalls') + who;
+        sub = 'It is listed first. Check the drug and strength match the patient\'s bottle.';
+      } else if (hidden) {
+        kind = 'hit'; t = 'Lot ' + L + ' is on ' + plural(hidden, 'recall', 'recalls') + ' your filters are hiding';
+        sub = '<button type="button" class="vbtn" data-clearfilters="1">Clear filters to see ' + (hidden === 1 ? 'it' : 'them') + '</button>';
+      } else if (!near && !alls && hiddenLook > 0) {
+        kind = 'all'; t = plural(hiddenLook, 'recall', 'recalls') + who + ' your filters are hiding ' + (hiddenLook === 1 ? 'needs' : 'need') + ' a closer look';
+        sub = (hiddenLook === 1 ? 'It lists a very similar lot or covers all lots.' : 'They list a very similar lot or cover all lots.') + ' <button type="button" class="vbtn amber" data-clearfilters="1">Clear filters to see ' + (hiddenLook === 1 ? 'it' : 'them') + '</button>';
+      } else if (near) {
+        kind = 'all'; t = 'Close match for lot ' + L + ' on ' + plural(near, 'recall', 'recalls') + who;
+        sub = 'FDA lists a very similar lot, not an exact match. Read the lot on the bottle again, one character at a time.';
+      } else if (alls) {
+        kind = 'all'; t = plural(alls, 'recall', 'recalls') + who + (alls === 1 ? ' does' : ' do') + ' not list specific lots';
+        sub = (alls === 1 ? 'It covers all lots or lists none' : 'They cover all lots or list none') + ', so lot ' + L +
+          ' could be included if the drug, strength and NDC match the bottle. Check the wording on the recall below.';
+      } else if (q && !results.length) {
+        kind = 'none'; t = 'Lot ' + L + ' could not be checked: nothing matches "' + esc(q) + '"';
+        sub = 'Check the spelling, try the generic name, or clear the drug box and search the lot number on its own.';
+      } else {
+        kind = 'miss'; t = 'Lot ' + L + ' is not on any FDA recall' + (q ? who : ' posted since 2019') + (liveMode ? ' in FDA\'s 100 newest matches' : '');
+        sub = 'Based on FDA\'s posted lot lists. A recall FDA has not posted yet will not show here.' +
+          (q ? '' : ' Add the drug name too: some recalls cover all lots without listing numbers.');
+      }
+      var icon = kind === 'hit' ? ICON_HIT : kind === 'miss' ? ICON_OK : kind === 'none' ? ICON_NONE : ICON_ALL;
+      top = '<div class="verdict ' + kind + '">' + icon + '<div><div class="t">' + t + '</div><div class="s">' + sub + '</div></div></div>';
+      var key = kind + '|' + lot + '|' + q;
+      if (key !== lastVerdict) {
+        top = top.replace('class="verdict ', 'class="verdict fresh ');
+        var tmp = document.createElement('div'); tmp.innerHTML = t + '. ' + sub;
+        el('announce').textContent = tmp.textContent;   // read out by screen readers once per new answer
+      }
       lastVerdict = key;
     } else lastVerdict = '';
 
     var list = '';
+    if (liveMode && (!q || liveBusy || liveErr)) {
+      CURRENT = [];
+      paint('', '<div class="empty">' + (liveErr ? '<b class="err">Could not reach FDA.</b>Check the connection and try again.' : liveBusy ? 'Searching FDA...' :
+        'Type a drug name, NDC or recall number to search FDA directly.' + (lotRaw ? ' A lot number needs a drug name with it in this backup mode.' : '')) + '</div>');
+      return;
+    }
     var news = newsFor();
     if (news.length) list += newsBlock(news);
     if (!results.length) {
-      list += '<div class="empty"><b>No FDA drug recall matches' + (q ? ' "' + esc(q) + '"' : '') + (lotRaw && !q ? ' lot ' + esc(lotRaw.toUpperCase()) : '') + '</b>' +
-        'Try the generic name, fewer words, or clear a filter. A recall FDA has not posted yet will not show here.</div>';
+      var sug = q && !ndcCandidates(cleanQuery(q)) && !recallNum(q.toLowerCase()) ? suggest(q) : [];
+      list += '<div class="empty"><b>No FDA drug recall matches' + (q ? ' "' + esc(q) + '"' : '') + (lotRaw && !q ? ' lot ' + esc(lotText(lotRaw)) : '') + '</b>' +
+        (sug.length ? '<p class="dym">Did you mean ' + sug.map(function (x) { return '<button type="button" class="more" data-suggest="' + esc(x) + '">' + esc(x) + '</button>'; }).join(' or ') + '?</p>' : '') +
+        (ndcCandidates(cleanQuery(q)) ? 'No recall names this NDC. Some recalls list no NDC at all, so search the drug name too before telling a patient there is no recall.'
+          : 'Try the generic name, fewer words, or clear a filter. A recall FDA has not posted yet will not show here.') + '</div>';
     }
     var lastGroup = '';
     results.slice(0, state.shown).forEach(function (r) {
@@ -819,7 +1038,7 @@
 
   function paint(top, list) {
     var selRow = null;
-    for (var i = 0; i < CURRENT.length; i++) if (CURRENT[i].num === state.sel) { selRow = CURRENT[i]; break; }
+    for (var i = 0; i < CURRENT.length; i++) if (CURRENT[i].id === state.sel) { selRow = CURRENT[i]; break; }
     var side = WIDE.matches ? '<aside class="pane" id="pane" aria-label="Recall details">' + (selRow ? paneBody(selRow) : guide()) + '</aside>' : '';
     el('results').innerHTML = top + '<div class="desk"><div class="list" id="list">' + list + '</div>' + side + '</div>';
     var more = el('more');
@@ -831,10 +1050,11 @@
   function select(id, fromKeys) {
     state.autoSel = false;
     state.sel = (!WIDE.matches && state.sel === id && !fromKeys) ? null : id;
-    if (liveMode) renderLiveRows(); else render();
+    render();
     syncUrl();
     var r = document.querySelector('.row[data-id="' + (state.sel || id) + '"]');
     if (r && fromKeys) r.scrollIntoView({ block: 'nearest' });
+    if (r && (!fromKeys || !/INPUT/.test(document.activeElement.tagName))) r.focus({ preventScroll: true });
     if (r && !WIDE.matches && state.sel) {
       var y = r.getBoundingClientRect().top;
       var stick = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--stick'), 10) || 0;
@@ -842,36 +1062,35 @@
     }
   }
 
-  // If the saved copy of FDA's data cannot load, ask FDA directly instead.
-  var liveTimer = null;
-  function renderLive() {
-    var q = state.q.trim();
-    el('summary').classList.add('hide');
-    el('count').innerHTML = '<span class="err">Could not load the saved copy of FDA\'s data, so searches go straight to FDA (slower, name or recall number only).</span>';
+  // If the saved copy of FDA's data cannot load, ask FDA directly instead. Results then go through the
+  // same search, filters and lot answers as normal.
+  var LIVE = [], liveQ = null, liveBusy = false, liveErr = false, liveTimer = null;
+  function liveFetch() {
+    var lq = cleanQuery(state.q).trim();
+    if (lq === liveQ) return;
+    liveQ = lq; LIVE = []; liveErr = false; liveBusy = !!lq;
     clearTimeout(liveTimer);
-    if (!q) { CURRENT = []; paint('', '<div class="empty">Type a drug name or recall number to search FDA directly.</div>'); return; }
+    if (!lq) return;
     liveTimer = setTimeout(function () {
-      var term = encodeURIComponent(q.replace(/"/g, ''));
-      var url = 'https://api.fda.gov/drug/enforcement.json?search=(product_description:%22' + term +
-        '%22+OR+recall_number:%22' + term + '%22)&sort=report_date:desc&limit=50';
-      fetch(url).then(function (r) { return r.status === 404 ? { results: [] } : r.json(); }).then(function (d) {
-        var lot = alnum(state.lot);
-        CURRENT = (d.results || []).map(function (x) {
-          var o = x.openfda || {};
-          var r = prep([x.recall_number, x.classification, x.status, x.recalling_firm, x.product_description, x.reason_for_recall,
-            x.code_info, x.recall_initiation_date, x.report_date, x.termination_date || '', x.distribution_pattern,
-            (o.brand_name || []).join('|'), (o.generic_name || []).join('|'), (o.route || []).join('|'), '']);
-          r.lotHit = lot.length >= 3 && r.lotHay.indexOf(lot) !== -1;
-          r.allHit = lot.length >= 3 && !r.lotHit && r.allLots;
-          return r;
-        });
-        chooseSel(CURRENT, true);
-        renderLiveRows();
-      }).catch(function () { CURRENT = []; paint('', '<div class="empty err">Could not reach FDA. Check the connection and try again.</div>'); });
+      var cands = ndcCandidates(lq), num = recallNum(lq.toLowerCase()), term = encodeURIComponent(lq.replace(/"/g, ''));
+      var search = num ? 'recall_number:%22' + num.toUpperCase() + '%22'
+        : cands ? 'openfda.package_ndc:%22' + term + '%22+OR+product_description:%22' + term + '%22'
+        : '(product_description:%22' + term + '%22+OR+openfda.generic_name:%22' + term + '%22+OR+openfda.brand_name:%22' + term + '%22)';
+      fetch('https://api.fda.gov/drug/enforcement.json?search=' + search + '&sort=report_date:desc&limit=100')
+        .then(function (r) { if (r.status === 404) return { results: [] }; if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (d) {
+          if (lq !== liveQ) return;
+          LIVE = (d.results || []).map(function (x) {
+            var o = x.openfda || {};
+            var nd = (o.package_ndc || []).map(function (n) { var c = ndcCandidates(n); return c && c.length === 1 ? c[0] : ''; }).filter(Boolean);
+            return prep([x.recall_number, x.classification, x.status, x.recalling_firm, x.product_description, x.reason_for_recall,
+              x.code_info, x.recall_initiation_date, x.report_date, x.termination_date || '', x.distribution_pattern,
+              (o.brand_name || []).join('|'), (o.generic_name || []).join('|'), (o.route || []).join('|'), '', nd.join('|')]);
+          });
+          liveBusy = false; state.autoSel = true; render();
+        })
+        .catch(function () { if (lq !== liveQ) return; liveBusy = false; liveErr = true; render(); });
     }, 450);
-  }
-  function renderLiveRows() {
-    paint('', CURRENT.length ? CURRENT.map(row).join('') : '<div class="empty">FDA has no drug recall matching "' + esc(state.q.trim()) + '".</div>');
   }
 
   // ---------- inputs, chips, summary links, keys, URL ----------
@@ -945,6 +1164,9 @@
       return;
     }
     if (e.target.closest('[data-close]')) { select(state.sel); return; }
+    var sg = e.target.closest('[data-suggest]');
+    if (sg) { el('q').value = sg.getAttribute('data-suggest'); onInput(); el('q').focus(); return; }
+    if (e.target.closest('[data-clearfilters]')) { resetFilters(); state.shown = PAGE; state.autoSel = true; render(); return; }
     var r = e.target.closest('.row[data-id]');
     if (r) select(r.getAttribute('data-id'));
   });
@@ -953,29 +1175,38 @@
     var typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
     if (e.key === '/' && !typing) { e.preventDefault(); el('q').focus(); el('q').select(); return; }
     if (e.key === 'Escape' && typing) { document.activeElement.value = ''; onInput(); return; }
+    if (e.key === 'Enter' && typing && !WIDE.matches) { document.activeElement.blur(); return; }   // hides the phone keyboard
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && WIDE.matches && CURRENT.length &&
         (typing || document.activeElement.classList.contains('row'))) {
       e.preventDefault();
       var shown = CURRENT.slice(0, state.shown), i = -1;
-      for (var j = 0; j < shown.length; j++) if (shown[j].num === state.sel) { i = j; break; }
+      for (var j = 0; j < shown.length; j++) if (shown[j].id === state.sel) { i = j; break; }
       i = e.key === 'ArrowDown' ? Math.min(shown.length - 1, i + 1) : Math.max(0, i - 1);
-      select(shown[i].num, true);
+      var wasTyping = typing ? document.activeElement : null;
+      select(shown[i].id, true);
+      if (wasTyping) wasTyping.focus();
     }
   });
 
   // Keep the open-recall panel tucked right under the pinned search, whatever the screen size.
+  var PHONE = window.matchMedia('(max-width: 640px)');
   function measure() {
     var top = el('top'), fields = top.querySelector('.fields');
+    if (PHONE.matches) { document.documentElement.style.setProperty('--stick', '8px'); return; }
     var hide = Math.max(0, fields.offsetTop - 12);
     top.style.top = -hide + 'px';
     document.documentElement.style.setProperty('--stick', (top.offsetHeight - hide + 14) + 'px');
   }
   window.addEventListener('resize', measure);
+  window.addEventListener('scroll', function () {
+    el('tosearch').classList.toggle('show', PHONE.matches && window.scrollY > el('top').offsetHeight + 40);
+  }, { passive: true });
+  el('tosearch').addEventListener('click', function () { window.scrollTo({ top: 0 }); el('q').focus(); });
   var lastWide = WIDE.matches;
   WIDE.addEventListener && WIDE.addEventListener('change', function () {
     if (lastWide === WIDE.matches) return;
     lastWide = WIDE.matches; state.autoSel = true;
-    if (liveMode) renderLiveRows(); else render();
+    render();
   });
 
   var params = new URLSearchParams(location.search);
@@ -987,7 +1218,7 @@
   measure();
   if (WIDE.matches) el('q').focus();
 
-  Promise.all([loadData(), loadNews(), loadChecked()]).then(function () { measure(); render(); });
+  Promise.all([loadData(), loadNews(), loadChecked()]).then(function () { measure(); render(); syncUrl(); });
 })();
 </script>
 </body>
