@@ -70,7 +70,9 @@ const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, 
     const html = await (await get(SITE + '?hc=' + Date.now())).text();
     const alerts = await (await get(SITE + 'alerts.json?hc=' + Date.now())).json();
     const recalls = await (await get(SITE + 'recalls.json?hc=' + Date.now())).json();
-    return { html, alerts, recalls };
+    let checked = null;
+    try { checked = await (await get(SITE + 'checked.json?hc=' + Date.now())).json(); } catch (e) {}
+    return { html, alerts, recalls, checked };
   }
   let live;
   try {
@@ -84,6 +86,11 @@ const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, 
       rec('Saved copy has every FDA drug recall since 2019', diff <= 25 || lagDays > 0,
         live.recalls.rows.length + ' saved, FDA reports ' + fdaTotal + (lagDays > 0 ? ' (FDA has newer data, counts will differ until the next refresh)' : ''));
     }
+    if (live.checked) {
+      const ch = (Date.now() - new Date(live.checked.checked).getTime()) / 3600000;
+      rec('Page checked FDA in the last day', ch <= 26, 'last checked ' + ch.toFixed(1) + ' hours ago' +
+        (ch > 26 ? '. The scheduled data job has not run in over a day; run "Refresh FDA recall data and news" by hand' : ''));
+    } else rec('Page checked FDA in the last day', false, 'checked.json is missing from the live site');
     const hrs = (Date.now() - new Date(live.alerts.updated).getTime()) / 3600000;
     rec('News watch is fresh', hrs <= 30, 'last updated ' + hrs.toFixed(1) + ' hours ago, ' + live.alerts.items.length + ' stories on file' +
       (hrs > 30 ? '. The scheduled news job has not published in over a day' : ''));
@@ -130,10 +137,10 @@ const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, 
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(SITE + '?hc=' + Date.now());
-    await page.waitForFunction(() => /FDA data current to/.test(document.getElementById('asof').textContent) ||
+    await page.waitForFunction(() => /Checked with FDA|FDA data current to/.test(document.getElementById('asof').textContent) ||
       /straight to FDA/.test(document.getElementById('count').textContent), null, { timeout: 120000 });
     const asof = await page.textContent('#asof'), links = await page.locator('#summary .quick').count();
-    rec('Page loads the saved FDA data without errors', !errors.length && /FDA data current to/.test(asof) && links === 3,
+    rec('Page loads the saved FDA data without errors', !errors.length && /Checked with FDA/.test(asof) && links === 3,
       errors.length ? errors.join('; ') : asof + ', ' + links + ' summary links');
 
     if (sample) {

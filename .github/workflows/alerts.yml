@@ -5,6 +5,10 @@ on:
     # Every 2 hours. GitHub skips scheduled runs when busy (runs set for every
     # 4 hours were landing about every 9), so ask twice as often.
     - cron: '17 */2 * * *'
+    # Backups: GitHub sometimes skips scheduled runs, so a few extra fixed times.
+    - cron: '41 10 * * *'
+    - cron: '41 16 * * *'
+    - cron: '41 22 * * *'
   workflow_dispatch:
 
 permissions:
@@ -31,10 +35,10 @@ jobs:
       - name: Commit if changed
         id: commit
         run: |
-          if git status --porcelain alerts.json recalls.json | grep -q .; then
+          if git status --porcelain alerts.json recalls.json checked.json | grep -q .; then
             git config user.name "recall-watch-bot"
             git config user.email "noreply@github.com"
-            git add alerts.json recalls.json
+            git add alerts.json recalls.json checked.json
             git commit -m "Update recall news and FDA data"
             git push
             echo "changed=yes" >> "$GITHUB_OUTPUT"

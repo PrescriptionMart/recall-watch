@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "recalls.json"
+CHECKED = OUT.with_name("checked.json")
 INDEX = "https://api.fda.gov/download.json"
 SINCE = "20190101"
 UA = "PrescriptionMart-RecallWatch/1.0"
@@ -77,6 +78,10 @@ def main():
     force = "--force" in sys.argv
     meta = json.loads(get(INDEX))["results"]["drug"]["enforcement"]
     exported = meta["export_date"]
+    # Record every successful check, so the page can show when FDA was last checked
+    # even in weeks when FDA has nothing new.
+    CHECKED.write_text(json.dumps({"checked": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                   "fda_export": exported}) + "\n", encoding="utf-8")
     if OUT.exists() and not force:
         try:
             if json.loads(OUT.read_text(encoding="utf-8")).get("exported") == exported:
