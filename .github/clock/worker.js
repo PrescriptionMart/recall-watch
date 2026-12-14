@@ -44,8 +44,9 @@ async function start(workflow, env) {
 
 export default {
   async scheduled(event, env, ctx) {
-    const workflow = JOBS[event.cron];
-    if (!workflow) { console.log(`no job for schedule ${event.cron}`); return; }
+    // Any other schedule (such as a one-time extra time added to run it now)
+    // starts the data job.
+    const workflow = JOBS[event.cron] || 'alerts.yml';
     await start(workflow, env);
   },
   // No web page: visiting the Worker's address does nothing.
