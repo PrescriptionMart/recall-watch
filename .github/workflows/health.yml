@@ -5,6 +5,8 @@ name: Daily health check
 # (GitHub emails everyone watching the repo); when it recovers, close it.
 
 on:
+  # Started each morning by the outside clock (.github/clock/worker.js), because
+  # GitHub was running this schedule about 15 hours late. The schedule is the backup.
   schedule:
     - cron: '37 12 * * *'   # 6:37 am Central standard time, 7:37 am daylight time
   workflow_dispatch:

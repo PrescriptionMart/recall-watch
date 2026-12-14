@@ -1,6 +1,10 @@
 name: Refresh FDA recall data and news
 
 on:
+  # An outside clock (Cloudflare Worker "recall-watch-clock", source in
+  # .github/clock/worker.js) starts this job every 2 hours, because GitHub's
+  # scheduler was running only about 1 in 5 of the schedules below. The
+  # schedules stay as a backup in case the clock stops.
   schedule:
     # Every 2 hours. GitHub skips scheduled runs when busy (runs set for every
     # 4 hours were landing about every 9), so ask twice as often.
