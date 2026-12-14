@@ -50,7 +50,7 @@ async function get(url, attempts = 3) {
 const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))) / 86400000;
 
 (async () => {
-  let fdaExport = null, fdaTotal = null, sample = null;
+  let fdaExport = null, fdaTotal = null, sample = null, candidates = [];
 
   // 1. FDA database, and a real recall to search for
   try {
@@ -61,7 +61,7 @@ const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, 
       'newest recall posted ' + newest.slice(4, 6) + '/' + newest.slice(6) + '/' + newest.slice(0, 4) + ', ' + age + ' days ago' +
       (age > 21 ? '. FDA normally posts weekly; if this persists, FDA has stalled, not the tool' : ''));
     // Pick a recent recall with a plain lot number and an NDC, so every kind of search gets tested.
-    sample = d.results.find(r => /\d/.test(r.code_info || '') && ((r.openfda || {}).package_ndc || []).length) || d.results[0];
+    candidates = d.results;
     fdaExport = JSON.parse(await (await get('https://api.fda.gov/download.json')).text()).results.drug.enforcement.export_date;
   } catch (e) { rec('FDA recall database is answering and current', false, 'could not reach FDA: ' + e.message); }
 
@@ -154,11 +154,18 @@ const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, 
     rec('Page loads the saved FDA data without errors', !errors.length && /Checked with FDA/.test(asof) && links === 3,
       errors.length ? errors.join('; ') : asof + ', ' + links + ' summary links');
 
+    // Pick a recent recall the saved copy has (FDA's live search can be days ahead of the weekly file the page
+    // copies), with a plain lot number and an NDC, so every kind of search gets tested.
+    const saved = new Set(live ? live.recalls.rows.map(r => r[0]) : []);
+    const pool = candidates.filter(r => /^[DFZ]-\d{4}-\d{4}$/.test(r.recall_number || '') && saved.has(r.recall_number));
+    sample = pool.find(r => /\d/.test(r.code_info || '') && ((r.openfda || {}).package_ndc || []).length) || pool[0] || null;
+    if (!sample && candidates.length) rec('Search checks have a recall to test', false, 'none of FDA\'s 25 newest recalls are in the saved copy');
     if (sample) {
+      // Only result rows count: the "no match" message repeats what was typed.
       const search = async (q, lot) => {
         await page.fill('#q', q); await page.fill('#lot', lot || '');
         await page.waitForTimeout(400);
-        return page.locator('#results').innerText();
+        return (await page.locator('.row').allInnerTexts()).join('\n');
       };
       const num = sample.recall_number;
       let text = await search(num);
@@ -177,7 +184,7 @@ const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, 
         .find(t => /^[A-Z0-9-]{4,20}$/i.test(t) && /\d/.test(t) && (/[A-Z]/i.test(t) || t.replace(/-/g, '').length >= 5) && !/^(?:lot|exp)/i.test(t));
       if (lot) {
         text = await search(word, lot);
-        rec('Lot number check says the lot is part of the recall', /is part of this recall/.test(text) && text.includes(num), 'lot ' + lot + ' on ' + num);
+        rec('Lot number check says the lot is part of the recall', /is part of this recall/.test(text) && text.includes(num) && (await page.locator('.verdict.hit').count()) === 1, 'lot ' + lot + ' on ' + num);
       }
     }
   } catch (e) {
