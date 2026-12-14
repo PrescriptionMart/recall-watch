@@ -366,7 +366,7 @@
   <div class="count" id="count" aria-live="polite">Loading FDA recall data...</div>
   <div id="results"><div class="desk"><div class="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div></div>
   <footer>
-    Source: FDA's drug recall Enforcement Report data (openFDA): every drug recall FDA has posted since 2019, refreshed automatically when FDA publishes its weekly update. News stories come from a news watch refreshed every 2 hours and are not official FDA records. Recall class and status definitions are FDA's. This page is for looking up recall facts; questions about whether a patient should keep taking a medication go to a pharmacist. Public data only, no patient information.
+    Source: FDA's drug recall Enforcement Report data (openFDA): every drug recall FDA has posted since 2019, refreshed automatically when FDA's data feed updates. The feed runs about a week behind FDA's weekly Enforcement Report, so the newest week's recalls can be missing. News stories come from a news watch refreshed every 2 hours and are not official FDA records. Recall class and status definitions are FDA's. This page is for looking up recall facts; questions about whether a patient should keep taking a medication go to a pharmacist. Public data only, no patient information.
     <button type="button" class="more" data-help="top">How to read a recall</button>
   </footer>
 </main>
@@ -419,7 +419,8 @@
       <h3>Dates</h3>
       <ul><li><b>Started</b> is the day the company began the recall.</li>
         <li><b>FDA posted</b> is the week FDA published it in its weekly Enforcement Report. Since 2023 the typical gap between the two is about 4 weeks.</li>
-        <li><b>Checked with FDA</b>, at the top of the page, is the last time this page looked for new FDA data. FDA posts drug recalls once a week, so most checks find nothing new. If that time turns red, the page has not reached FDA in over a day.</li></ul>
+        <li><b>About a week behind FDA's report.</b> FDA publishes its Enforcement Report each week. This page copies FDA's data feed (openFDA), which picks up each weekly batch several days later. In December 2026, recalls FDA classified on a Wednesday were still not in the feed five days later. FDA's weekly report email will list recalls before this page does.</li>
+        <li><b>Checked with FDA</b>, at the top of the page, is the last time this page looked for new FDA data. The feed updates once a week, so most checks find nothing new. If that time turns red, the page has not reached FDA in over a day.</li></ul>
       <p>That gap is why a patient may hear about a recall before it shows here. News stories and wholesaler notices usually come first, and some wholesaler recalls never appear in FDA's data at all. If a patient describes a recall you cannot find, check the "In the news" box and the wholesaler's recall notices.</p>
     </section>
     <section id="h-lots">
@@ -430,7 +431,7 @@
         <li><b>Amber "close match"</b> means a recall lists a lot that differs by a character or two, for example 25BL0 and 25BL05. Read the bottle again, one character at a time.</li>
         <li><b>Amber "does not list specific lots"</b> means FDA lists the recall as all lots (often "all lots within expiry"), or the lot list gives nothing to check against (for example "N/A", or a distributor saying it cannot identify the lot). Any lot of that product could be included if the drug, strength and NDC match.</li>
         <li>An expiration date typed after the lot ("PK2511 EXP 05/2029") is ignored. Lot ranges such as "J01 through J14" count every lot in the range.</li>
-        <li><b>Green</b> means the lot is not on the lot lists FDA has posted for the recalls shown. It does not cover recalls FDA has not posted yet.</li>
+        <li><b>Green</b> means the lot is not on the lot lists FDA has posted for the recalls shown. It does not cover recalls FDA has not posted yet, or ones in FDA's newest weekly report that the data feed has not picked up.</li>
         <li><b>Grey "could not be checked"</b> means nothing matched the drug name, usually a spelling issue, so there was nothing to check the lot against.</li>
         <li>Always check that the drug and strength on the bottle match the recall, since lot numbers can repeat between companies.</li></ul>
     </section>
@@ -454,7 +455,7 @@
     </section>
     <section id="h-missing">
       <h3>What is not on this page</h3>
-      <ul><li>Recalls FDA has not posted yet (see Dates above).</li>
+      <ul><li>Recalls FDA has not posted yet, and FDA's newest week of recalls until its data feed catches up (see Dates above).</li>
         <li>Recalls FDA posted before 2019.</li>
         <li>Medical devices, supplements and food. This page covers prescription and over-the-counter drugs.</li>
         <li>Drug shortages, discontinued products, and FDA safety warnings or label changes, which are not recalls.</li>
@@ -910,8 +911,8 @@
     var onOn = state.status === 'ongoing' && !c1On && !Object.keys(state.cls).some(function (k) { return state.cls[k]; });
     var s = el('summary');
     s.classList.toggle('hide', !browsing);
-    s.innerHTML = 'FDA posts drug recalls once a week. Its newest batch came out ' + esc(nice(latestPosted)) +
-      ', and this page checks FDA several times a day for the next one. Jump to ' +
+    s.innerHTML = 'Newest recalls here: FDA\'s report of ' + esc(nice(latestPosted)) + '. FDA\'s data feed runs about a week behind its weekly recall report, ' +
+      'and this page checks the feed several times a day. Jump to ' +
       '<button type="button" class="quick' + (state.recent ? ' on' : '') + '" data-t="new">' + nNew + ' recalls posted in the last 30 days</button>, ' +
       '<button type="button" class="quick' + (c1On ? ' on' : '') + '" data-t="c1">' + nC1 + ' Class I recalls still ongoing</button>, or ' +
       '<button type="button" class="quick' + (onOn ? ' on' : '') + '" data-t="on">all ' + nOn.toLocaleString() + ' ongoing recalls</button>.';
@@ -954,7 +955,7 @@
     if (liveMode) el('count').innerHTML = '<span class="err">The saved copy of FDA\'s data did not load, so searches go straight to FDA: slower, drug name, NDC or recall number only, newest 100 matches.</span> ' +
       (q && !liveBusy && !liveErr ? '<b>' + results.length + '</b> matching recall' + (results.length === 1 ? '' : 's') : '');
     el('asof').innerHTML = checkedPretty();
-    el('asof').title = 'FDA\'s latest weekly data: ' + exportedPretty() + '. FDA posts new drug recalls once a week.';
+    el('asof').title = 'FDA data feed file of ' + exportedPretty() + '. The feed updates weekly and runs about a week behind FDA\'s recall report.';
 
     var top = '';
     if (lot.length >= 3 && !(liveMode && (!q || liveBusy || liveErr))) {
@@ -992,7 +993,7 @@
         sub = 'Check the spelling, try the generic name, or clear the drug box and search the lot number on its own.';
       } else {
         kind = 'miss'; t = 'Lot ' + L + ' is not on any FDA recall' + (q ? who : ' posted since 2019') + (liveMode ? ' in FDA\'s 100 newest matches' : '');
-        sub = 'Based on FDA\'s posted lot lists. A recall FDA has not posted yet will not show here.' +
+        sub = 'Based on FDA\'s posted lot lists. Recalls FDA has not posted, or posted in about the last week, may not show here yet.' +
           (q ? '' : ' Add the drug name too: some recalls cover all lots without listing numbers.');
       }
       var icon = kind === 'hit' ? ICON_HIT : kind === 'miss' ? ICON_OK : kind === 'none' ? ICON_NONE : ICON_ALL;
@@ -1020,7 +1021,7 @@
       list += '<div class="empty"><b>No FDA drug recall matches' + (q ? ' "' + esc(q) + '"' : '') + (lotRaw && !q ? ' lot ' + esc(lotText(lotRaw)) : '') + '</b>' +
         (sug.length ? '<p class="dym">Did you mean ' + sug.map(function (x) { return '<button type="button" class="more" data-suggest="' + esc(x) + '">' + esc(x) + '</button>'; }).join(' or ') + '?</p>' : '') +
         (ndcCandidates(cleanQuery(q)) ? 'No recall names this NDC. Some recalls list no NDC at all, so search the drug name too before telling a patient there is no recall.'
-          : 'Try the generic name, fewer words, or clear a filter. A recall FDA has not posted yet will not show here.') + '</div>';
+          : 'Try the generic name, fewer words, or clear a filter. Recalls FDA has not posted, or posted in about the last week, may not show here yet.') + '</div>';
     }
     var lastGroup = '';
     results.slice(0, state.shown).forEach(function (r) {
