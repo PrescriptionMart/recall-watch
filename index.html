@@ -110,6 +110,11 @@
   .dym .more { font-size: 17px; margin: 0 2px; }
   .r-where { display: block; margin-top: 6px; font-size: 13.5px; font-style: italic; color: var(--muted); }
   .stk.c0 { background: #E3E8EE; color: var(--ink-2); }
+  .stk.ce { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
+  .row.ce::before { background: repeating-linear-gradient(180deg, var(--navy) 0 6px, transparent 6px 10px); }
+  .gh.early { background: #E8EEF6; color: var(--navy); }
+  .p-early { margin-top: 14px; padding: 10px 14px; border-radius: 4px; background: #E8EEF6; color: var(--navy); font-size: 15px; }
+  .p-early a { font-weight: 800; color: var(--navy); }
   .row.c0::before { background: #AEB8C4; }
   .tosearch { display: none; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -377,7 +382,7 @@
     <button type="button" class="x" id="help-close" aria-label="Close">&times;</button>
     <nav class="h-nav" aria-label="Sections">
       <a href="#h-class">Class I, II, III</a><a href="#h-level">Who has to act</a><a href="#h-status">Status</a><a href="#h-dates">Dates</a>
-      <a href="#h-lots">Lot numbers</a><a href="#h-ndc">NDCs</a><a href="#h-number">Recall number</a><a href="#h-tags">Tags</a><a href="#h-missing">What is not here</a>
+      <a href="#h-lots">Lot numbers</a><a href="#h-ndc">NDCs</a><a href="#h-number">Recall number</a><a href="#h-tags">Tags</a><a href="#h-early">Early notices</a><a href="#h-missing">What is not here</a>
     </nav>
   </div>
   <div class="h-body">
@@ -419,7 +424,7 @@
       <h3>Dates</h3>
       <ul><li><b>Started</b> is the day the company began the recall.</li>
         <li><b>FDA posted</b> is the week FDA published it in its weekly Enforcement Report. Since 2023 the typical gap between the two is about 4 weeks.</li>
-        <li><b>About a week behind FDA's report.</b> FDA publishes its Enforcement Report each week. This page copies FDA's data feed (openFDA), which picks up each weekly batch several days later. In December 2026, recalls FDA classified on a Wednesday were still not in the feed five days later. FDA's weekly report email will list recalls before this page does.</li>
+        <li><b>About a week behind FDA's report.</b> Early notices from California fill part of this gap (see Early notices below). FDA publishes its Enforcement Report each week. This page copies FDA's data feed (openFDA), which picks up each weekly batch several days later. In December 2026, recalls FDA classified on a Wednesday were still not in the feed five days later. FDA's weekly report email will list recalls before this page does.</li>
         <li><b>Checked with FDA</b>, at the top of the page, is the last time this page looked for new FDA data. The feed updates once a week, so most checks find nothing new. If that time turns red, the page has not reached FDA in over a day.</li></ul>
       <p>That gap is why a patient may hear about a recall before it shows here. News stories and wholesaler notices usually come first, and some wholesaler recalls never appear in FDA's data at all. If a patient describes a recall you cannot find, check the "In the news" box and the wholesaler's recall notices.</p>
     </section>
@@ -453,11 +458,19 @@
         <li><b>In the news:</b> news stories that mention the search. Helpful for early warning, but not official FDA records.</li>
         <li><b>Distribution:</b> where the company shipped the product, from one state to nationwide.</li></ul>
     </section>
+    <section id="h-early">
+      <h3>Early notices from California</h3>
+      <p>Companies send their recall letters to the California Board of Pharmacy, which posts them on its recall list. That list usually has a recall about two weeks before FDA's data does. This page reads the list every few hours and shows those recalls as <b>Early notice</b>, marked with a dashed outline and listed first.</p>
+      <ul><li><b>Lot numbers</b> are read automatically from the company's letter. The lot check also searches the whole letter, so a lot printed in an unusual table still turns red. Still open the notice before telling a patient.</li>
+        <li><b>No class or recall number yet.</b> FDA gives those when it posts the recall.</li>
+        <li><b>It drops off</b> once FDA posts the same recall (same product, with a matching lot or NDC). Then the FDA recall shows instead.</li>
+        <li><b>Not every recall is on it.</b> California only has what companies send it, and a few notices are for devices. Notices FDA never posts stay searchable for 180 days.</li></ul>
+    </section>
     <section id="h-missing">
       <h3>What is not on this page</h3>
       <ul><li>Recalls FDA has not posted yet, and FDA's newest week of recalls until its data feed catches up (see Dates above).</li>
         <li>Recalls FDA posted before 2019.</li>
-        <li>Medical devices, supplements and food. This page covers prescription and over-the-counter drugs.</li>
+        <li>Medical devices, supplements and food. This page covers prescription and over-the-counter drugs, plus the few device notices on California's list.</li>
         <li>Drug shortages, discontinued products, and FDA safety warnings or label changes, which are not recalls.</li>
         <li>Whether we dispensed a product, or to whom. Nothing about patients is on this page.</li></ul>
     </section>
@@ -470,7 +483,7 @@
 
   var el = function (id) { return document.getElementById(id); };
   var PAGE = 30;
-  var DATA = [], NEWS = [], exported = '', checkedAt = null, loaded = false, liveMode = false, latestPosted = '';
+  var DATA = [], NEWS = [], EARLY = [], exported = '', checkedAt = null, loaded = false, liveMode = false, latestPosted = '';
   var state = { q: '', lot: '', status: 'all', cls: {}, win: 0, recent: false, shown: PAGE, sel: null, autoSel: true };
 
   // ---------- helpers ----------
@@ -612,6 +625,7 @@
   function lotMatch(r, lot) {
     if (lot.length < 3) return null;
     if (r.lotMap[lot]) return { exact: true, tok: r.lotMap[lot] };
+    if (r.textMap && r.textMap[lot]) return { exact: true, tok: r.textMap[lot] };   // anywhere in an early notice's text
     if (lot.length < 4) return null;
     for (var a in r.lotMap) {
       if (a.length >= 4 && Math.abs(a.length - lot.length) <= 2 && (a.indexOf(lot) !== -1 || lot.indexOf(a) !== -1)) return { exact: false, tok: r.lotMap[a] };
@@ -686,6 +700,30 @@
       }).catch(function () {});
   }
 
+  // Early notices: recall letters the California Board of Pharmacy has posted that FDA's data does not have yet.
+  // The data job drops each one once FDA posts the same recall.
+  function prepEarly(n) {
+    var r = prep(['', 'Early notice', 'Ongoing', n.firm || '', n.product || '', n.summary || '', (n.lots || []).join(', '), n.date, n.date,
+      '', '', '', '', '', (n.ndcs || []).join('|'), '']);
+    r.early = n;
+    r.id = 'ca-' + n.id;
+    if (n.hay) { r.hay += ' ' + n.hay; r.nameHay += ' ' + n.hay; }   // drug names inside the letter
+    r.textMap = {};
+    (n.tokens || []).forEach(function (t) { r.textMap[t] = t; });
+    if (!(n.lots || []).length) {
+      r.noLots = r.allLots = true;
+      r.lots = n.read ? 'No lot numbers could be read from this notice. Open the notice to check.' : 'This notice could not be read. Open it to check the lots.';
+    }
+    return r;
+  }
+  function loadEarly() {
+    return fetch('early.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.notices) return;
+        EARLY = d.notices.filter(function (n) { return !(n.fda || []).length && /^https:\/\/www\.pharmacy\.ca\.gov\//.test(n.url || ''); }).map(prepEarly);
+      }).catch(function () {});
+  }
+
   // ---------- search ----------
   // NDCs: accepts 5-4-2, 4-4-2, 5-3-2, 5-4-1, 11 digits, 10 digits, or a product code.
   function ndcCandidates(q) {
@@ -728,9 +766,10 @@
     var minPosted = state.win ? ymdDaysAgo(state.win) : '', recentCut = ymdDaysAgo(30);
     var clsOn = Object.keys(state.cls).filter(function (k) { return state.cls[k]; });
     var out = [];
-    var SRC = liveMode ? LIVE : DATA;
+    var SRC = EARLY.concat(liveMode ? LIVE : DATA), earlyCut = ymdDaysAgo(45);
     for (var i = 0; i < SRC.length; i++) {
       var r = SRC[i];
+      if (r.early && !q && !lot && r.posted < earlyCut) continue;   // browsing: only recent early notices
       if (!bare) {
         if (state.status === 'ongoing' && r.status !== 'Ongoing') continue;
         if (clsOn.length && clsOn.indexOf(r.cls) === -1) continue;
@@ -792,7 +831,7 @@
     var pat = lot.split('').map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('[^A-Za-z0-9]{0,2}');
     return safe.replace(new RegExp('(^|[^A-Za-z0-9])(' + pat + ')(?![A-Za-z0-9])', 'gi'), '$1<mark>$2</mark>');
   }
-  function clsKey(c) { return c === 'Class I' ? 'c1' : c === 'Class II' ? 'c2' : c === 'Class III' ? 'c3' : 'c0'; }
+  function clsKey(c) { return c === 'Class I' ? 'c1' : c === 'Class II' ? 'c2' : c === 'Class III' ? 'c3' : c === 'Early notice' ? 'ce' : 'c0'; }
   function markKey(r, lot) { return r.lotNear ? alnum(r.lotNear) : lot; }
   var ICON_ALL = ICON_HIT.replace('stroke="#fff"', 'stroke="#4A3700"');
   var ICON_NONE = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#34465E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><path d="M12 17.4h.01"/></svg>';
@@ -808,24 +847,54 @@
       (WIDE.matches ? ' aria-pressed="' + sel + '"' : ' aria-expanded="' + sel + '"') + '>' +
       '<span class="r-main"><span class="r-name">' + esc(r.name) + '</span>' + (r.sub ? '<span class="r-gen">' + esc(r.sub) + '</span>' : '') +
       '<span class="r-why">' + esc(r.reason || 'Reason not stated') + '</span>' +
-      '<span class="r-meta"><span class="firm">' + esc(r.firm) + '</span><span>Started ' + esc(nice(r.init)) + '</span>' +
+      '<span class="r-meta"><span class="firm">' + esc(r.firm) + '</span><span>' + (r.early ? 'California notice ' : 'Started ') + esc(nice(r.init)) + '</span>' +
       (r.num ? '<span class="code">' + esc(r.num) + '</span>' : '') + '</span>' +
       (r.where ? '<span class="r-where">' + ({ company: 'Matched on the company name', reason: 'Matched in the reason for recall, not the product name',
         ndcfda: 'Matched an NDC FDA links to this product, not one named in the recall. Check the strength and size.' })[r.where] + '</span>' : '');
     if (lot.length >= 3) {
       h += r.lotHit
-        ? '<span class="r-lot hit">' + DOT_HIT + 'Lot ' + lotShown() + ' is part of this recall</span>'
+        ? '<span class="r-lot hit">' + DOT_HIT + 'Lot ' + lotShown() + (r.early ? ' is in this recall notice' : ' is part of this recall') + '</span>'
         : r.lotNear ? '<span class="r-lot all">' + DOT_HIT + 'Close match: FDA lists lot <span class="code">' + esc(r.lotNear) + '</span></span>'
         : r.allHit ? '<span class="r-lot all">' + DOT_HIT + (r.noLots ? 'No usable lot list: "' : 'Covers all lots: "') + esc(allWording(r)) + '"</span>'
-        : '<span class="r-lot miss">' + DOT_OK + 'Lot ' + lotShown() + ' is not on this recall\'s lot list</span>';
+        : '<span class="r-lot miss">' + DOT_OK + 'Lot ' + lotShown() + (r.early ? ' is not in this notice' : ' is not on this recall\'s lot list') + '</span>';
     }
-    h += '</span><span class="r-side">' + (r.cls ? '<span class="stk ' + k + '">' + esc(r.cls) + '</span>' : '') + status(r) +
+    h += '</span><span class="r-side">' + (r.cls ? '<span class="stk ' + k + '">' + esc(r.cls) + '</span>' : '') + (r.early ? '' : status(r)) +
       r.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</span></button>';
     if (sel && !WIDE.matches) h += '<div class="pane inline" id="pane">' + paneBody(r) + '</div>';
     return h;
   }
 
+  function paneEarly(r) {
+    var n = r.early, lot = lotKey(state.lot);
+    var h = '<div class="pane-in"><div class="p-top"><span class="stk big ce">Early notice</span>' +
+      r.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') +
+      (WIDE.matches ? '' : '<button type="button" class="closepane" data-close="1">Close</button>') + '</div>' +
+      (WIDE.matches ? '<h2>' + esc(r.name) + '</h2>' : '') +
+      '<div class="p-early">Posted by the California Board of Pharmacy on ' + esc(nice(n.date)) + ' from the company\'s recall letter. ' +
+      'FDA has not posted this recall yet, so it has no class or recall number. <a target="_blank" rel="noopener" href="' + esc(safeLink(n.url)) + '">Open the notice (PDF)</a></div>';
+    if (lot.length >= 3 && WIDE.matches) {
+      h += r.lotHit
+        ? '<div class="p-lot hit">' + DOT_HIT + '<span>Lot <span class="code">' + lotShown() + '</span> is in this recall notice</span></div>'
+        : r.lotNear ? '<div class="p-lot all">' + DOT_HIT + '<span>Not an exact match. This notice lists lot <span class="code">' + esc(r.lotNear) +
+          '</span>, very close to <span class="code">' + lotShown() + '</span>. Read the lot on the bottle again, one character at a time.</span></div>'
+        : r.allHit ? '<div class="p-lot all">' + DOT_HIT + '<span>No lot numbers could be read from this notice. Lot <span class="code">' + lotShown() + '</span> could be included. Open the notice to check.</span></div>'
+        : '<div class="p-lot miss">' + DOT_OK + '<span>Lot <span class="code">' + lotShown() + '</span> is not in this notice</span></div>';
+    }
+    h += '<p class="p-why">' + esc(r.reason || 'See the notice for the reason.') + '</p><dl>' +
+      '<dt>Lot numbers</dt><dd><div class="lots code">' + highlightLot(r.lots, markKey(r, lot)) + '</div>' +
+        '<span class="note">Read automatically from the notice. Check the notice itself before telling a patient.</span></dd>' +
+      (r.ndcs.length ? '<dt>NDCs in the notice</dt><dd><span class="code">' + r.ndcs.map(ndcPretty).join(', ') + '</span><button type="button" class="more" data-help="ndc">Reading an NDC</button></dd>' : '') +
+      '<dt>Product</dt><dd>' + esc(r.product) + '</dd>' +
+      '<dt>Company</dt><dd>' + esc(r.firm) + '</dd>' +
+      '<dt>Who has to act</dt><dd>' + (n.level ? esc(n.level) + ', from the notice. ' : 'See the notice. ') + '<button type="button" class="more" data-help="level">Recall levels</button></dd>' +
+      '<dt>Early notice</dt><dd>California\'s list usually has a recall about two weeks before FDA\'s data. It drops off this page once FDA posts it. <button type="button" class="more" data-help="early">About early notices</button></dd>' +
+      '</dl><div class="p-links"><a target="_blank" rel="noopener" href="' + esc(safeLink(n.url)) + '">The notice (PDF)</a>' +
+      '<a target="_blank" rel="noopener" href="https://www.pharmacy.ca.gov/about/recalls">California Board of Pharmacy recall list</a></div></div>';
+    return h;
+  }
+
   function paneBody(r) {
+    if (r.early) return paneEarly(r);
     var lot = lotKey(state.lot), k = clsKey(r.cls);
     var h = '<div class="pane-in"><div class="p-top">' + (r.cls ? '<span class="stk big ' + k + '">' + esc(r.cls) + '</span>' : '') + status(r) +
       r.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') +
@@ -902,7 +971,8 @@
     return (stale ? '<span class="err">' : '') + 'Checked with FDA <b>' + esc(when) + '</b>' + (stale ? '</span>' : '');
   }
   function summary(browsing) {
-    var nNew = 0, nC1 = 0, nOn = 0, cut = ymdDaysAgo(30);
+    var nNew = 0, nC1 = 0, nOn = 0, cut = ymdDaysAgo(30), ecut = ymdDaysAgo(45);
+    var nEarly = EARLY.filter(function (r) { return r.posted >= ecut; }).length;
     DATA.forEach(function (r) {
       if (r.posted >= cut) nNew++;
       if (r.status === 'Ongoing') { nOn++; if (r.cls === 'Class I') nC1++; }
@@ -912,7 +982,7 @@
     var s = el('summary');
     s.classList.toggle('hide', !browsing);
     s.innerHTML = 'Newest recalls here: FDA\'s report of ' + esc(nice(latestPosted)) + '. FDA\'s data feed runs about a week behind its weekly recall report, ' +
-      'and this page checks the feed several times a day. Jump to ' +
+      'and this page checks the feed several times a day. ' + (nEarly ? 'Early notices from California\'s Board of Pharmacy (' + nEarly + ' in the last 45 days) cover some of that gap and are listed first. ' : '') + 'Jump to ' +
       '<button type="button" class="quick' + (state.recent ? ' on' : '') + '" data-t="new">' + nNew + ' recalls posted in the last 30 days</button>, ' +
       '<button type="button" class="quick' + (c1On ? ' on' : '') + '" data-t="c1">' + nC1 + ' Class I recalls still ongoing</button>, or ' +
       '<button type="button" class="quick' + (onOn ? ' on' : '') + '" data-t="on">all ' + nOn.toLocaleString() + ' ongoing recalls</button>.';
@@ -950,7 +1020,7 @@
     chooseSel(results, !browsing);
     el('count').innerHTML = browsing
       ? (state.recent ? '<b>' + results.length + '</b> recalls FDA posted in the last 30 days'
-        : 'Latest FDA drug recalls, newest first' + (results.length < DATA.length ? ': <b>' + results.length.toLocaleString() + '</b> match the filters' : ''))
+        : 'Latest FDA drug recalls, newest first' + ((state.status !== 'all' || state.win || Object.keys(state.cls).some(function (k) { return state.cls[k]; })) ? ': <b>' + results.length.toLocaleString() + '</b> match the filters' : ''))
       : '<b>' + results.length.toLocaleString() + '</b> matching recall' + (results.length === 1 ? '' : 's');
     if (liveMode) el('count').innerHTML = '<span class="err">The saved copy of FDA\'s data did not load, so searches go straight to FDA: slower, drug name, NDC or recall number only, newest 100 matches.</span> ' +
       (q && !liveBusy && !liveErr ? '<b>' + results.length + '</b> matching recall' + (results.length === 1 ? '' : 's') : '');
@@ -972,7 +1042,11 @@
       var who = q ? ' matching "' + esc(q) + '"' : '', L = '<span class="code">' + esc(lotText(lotRaw)) + '</span>';
       var plural = function (n, a, b) { return n + ' ' + (n === 1 ? a : b); };
       var kind, t, sub;
-      if (hits) {
+      var earlyHits = count(function (r) { return r.lotHit && r.early; });
+      if (hits && earlyHits === hits) {
+        kind = 'hit'; t = 'Lot ' + L + ' is on ' + plural(hits, 'early recall notice', 'early recall notices') + who;
+        sub = 'From the company\'s recall letter, posted by the California Board of Pharmacy. FDA has not posted it yet. It is listed first. Check the drug and strength match the patient\'s bottle.';
+      } else if (hits) {
         kind = 'hit'; t = 'Lot ' + L + ' is part of ' + plural(hits, 'recall', 'recalls') + who;
         sub = 'It is listed first. Check the drug and strength match the patient\'s bottle.';
       } else if (hidden) {
@@ -993,7 +1067,7 @@
         sub = 'Check the spelling, try the generic name, or clear the drug box and search the lot number on its own.';
       } else {
         kind = 'miss'; t = 'Lot ' + L + ' is not on any FDA recall' + (q ? who : ' posted since 2019') + (liveMode ? ' in FDA\'s 100 newest matches' : '');
-        sub = 'Based on FDA\'s posted lot lists. Recalls FDA has not posted, or posted in about the last week, may not show here yet.' +
+        sub = 'Based on FDA\'s posted lot lists and early notices from the California Board of Pharmacy. A recent recall that neither has posted yet will not show here.' +
           (q ? '' : ' Add the drug name too: some recalls cover all lots without listing numbers.');
       }
       var icon = kind === 'hit' ? ICON_HIT : kind === 'miss' ? ICON_OK : kind === 'none' ? ICON_NONE : ICON_ALL;
@@ -1025,7 +1099,11 @@
     }
     var lastGroup = '';
     results.slice(0, state.shown).forEach(function (r) {
-      if (browsing && r.posted !== lastGroup) {
+      if (browsing && r.early && lastGroup !== 'early') {
+        lastGroup = 'early';
+        var ne = results.filter(function (x) { return x.early; }).length;
+        list += '<div class="gh early">Early notices: from California\'s Board of Pharmacy, not yet in FDA\'s data <span>' + ne + ' notice' + (ne === 1 ? '' : 's') + '</span></div>';
+      } else if (browsing && !r.early && r.posted !== lastGroup) {
         lastGroup = r.posted;
         var n = 0; for (var i = 0; i < results.length; i++) if (results[i].posted === r.posted) n++;
         list += '<div class="gh">FDA update of ' + esc(nice(r.posted)) + ' <span>' + n + ' recall' + (n === 1 ? '' : 's') + '</span></div>';
@@ -1219,7 +1297,7 @@
   measure();
   if (WIDE.matches) el('q').focus();
 
-  Promise.all([loadData(), loadNews(), loadChecked()]).then(function () { measure(); render(); syncUrl(); });
+  Promise.all([loadData(), loadNews(), loadChecked(), loadEarly()]).then(function () { measure(); render(); syncUrl(); });
 })();
 </script>
 </body>

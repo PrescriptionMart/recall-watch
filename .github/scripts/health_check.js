@@ -72,7 +72,9 @@ const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, 
     const recalls = await (await get(SITE + 'recalls.json?hc=' + Date.now())).json();
     let checked = null;
     try { checked = await (await get(SITE + 'checked.json?hc=' + Date.now())).json(); } catch (e) {}
-    return { html, alerts, recalls, checked };
+    let early = null;
+    try { early = await (await get(SITE + 'early.json?hc=' + Date.now())).json(); } catch (e) {}
+    return { html, alerts, recalls, checked, early };
   }
   let live;
   try {
@@ -96,6 +98,13 @@ const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, 
     const hrs = (Date.now() - new Date(live.alerts.updated).getTime()) / 3600000;
     rec('News watch is fresh', hrs <= 30, 'last updated ' + hrs.toFixed(1) + ' hours ago, ' + live.alerts.items.length + ' stories on file' +
       (hrs > 30 ? '. The scheduled news job has not published in over a day' : ''));
+    if (live.early) {
+      const eh = (Date.now() - new Date(live.early.checked).getTime()) / 3600000;
+      const waiting = live.early.notices.filter(n => !(n.fda || []).length).length;
+      rec('California early notices checked in the last day', eh <= 30 && live.early.notices.length > 0,
+        'last checked ' + eh.toFixed(1) + ' hours ago, ' + live.early.notices.length + ' notices in the last 180 days, ' + waiting + ' not yet in FDA\'s data' +
+        (eh > 30 ? '. The California step of the data job is failing; check its log (California\'s site may have changed)' : ''));
+    } else rec('California early notices checked in the last day', false, 'early.json is missing from the live site');
   } catch (e) { rec('Live site data loads', false, 'could not load the live site: ' + e.message); }
 
   // Compare against the repo's latest version at the moment of checking, not
