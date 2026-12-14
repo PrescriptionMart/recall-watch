@@ -92,9 +92,11 @@ const ageDays = s => (Date.now() - Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, 
     }
     if (live.checked) {
       const ch = (Date.now() - new Date(live.checked.checked).getTime()) / 3600000;
-      rec('Page checked FDA in the last day', ch <= 26, 'last checked ' + ch.toFixed(1) + ' hours ago' +
-        (ch > 26 ? '. The scheduled data job has not run in over a day; run "Refresh FDA recall data and news" by hand' : ''));
-    } else rec('Page checked FDA in the last day', false, 'checked.json is missing from the live site');
+      // The outside clock starts the data job every 2 hours, so 8 hours means about 3 missed runs in a row:
+      // most likely the clock's GitHub key expired or Cloudflare stopped (see .github/clock/worker.js).
+      rec('Page checked FDA in the last 8 hours', ch <= 8, 'last checked ' + ch.toFixed(1) + ' hours ago' +
+        (ch > 8 ? '. The data job has missed about 3 runs in a row. Check the outside clock in Cloudflare (recall-watch-clock): its GitHub key may have expired. Meanwhile run "Refresh FDA recall data and news" by hand' : ''));
+    } else rec('Page checked FDA in the last 8 hours', false, 'checked.json is missing from the live site');
     const hrs = (Date.now() - new Date(live.alerts.updated).getTime()) / 3600000;
     rec('News watch is fresh', hrs <= 30, 'last updated ' + hrs.toFixed(1) + ' hours ago, ' + live.alerts.items.length + ' stories on file' +
       (hrs > 30 ? '. The scheduled news job has not published in over a day' : ''));
