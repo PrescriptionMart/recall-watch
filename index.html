@@ -116,6 +116,10 @@
   .p-early { margin-top: 14px; padding: 10px 14px; border-radius: 4px; background: #E8EEF6; color: var(--navy); font-size: 15px; }
   .p-early a { font-weight: 800; color: var(--navy); }
   .row.c0::before { background: #AEB8C4; }
+  .r-upd { display: flex; gap: 6px; align-items: flex-start; margin-top: 8px; padding: 6px 10px; border-radius: 4px; background: #FFF4E0;
+    border: 1px solid #F0C98A; color: #5A3200; font-size: 14.5px; font-weight: 700; line-height: 1.35; }
+  .r-upd svg { flex: 0 0 auto; margin-top: 1px; }
+  .r-upd .code { font-weight: 700; }
   .tag.upd { border-color: #E2A33B; color: #7A4300; background: #FFF4E0; }
   .gh.upd { background: #FFF4E0; color: #7A4300; }
   .p-upd { margin-top: 14px; padding: 10px 14px; border-radius: 4px; background: #FFF4E0; border: 1px solid #F0C98A; color: #5A3200; font-size: 15px; }
@@ -476,7 +480,7 @@
     <section id="h-updates">
       <h3>FDA updates to a recall</h3>
       <p>FDA sometimes changes a recall after posting it: the company adds lots, the product description or reason is reworded, or FDA changes the class. FDA's weekly report marks these as "Updated", but FDA's data feed keeps no history of them. So each time FDA publishes new data, this page compares it with the copy it saved before and records what changed.</p>
-      <ul><li><b>Orange tag</b> such as "2 lots added Dec 15" or "Was Class II, Dec 15": FDA changed the recall on that date (the date FDA's data showed it, which can be a few days after FDA's report).</li>
+      <ul><li><b>Orange line on the recall</b> such as "Updated by FDA Dec 15, 2026: lots 25101, 26124 added" or "class changed from Class II to Class I": FDA changed the recall on that date (the date FDA's data showed it, which can be a few days after FDA's report). Open the recall to see every change, including the old wording.</li>
         <li><b>Lot check:</b> if the lot you check was added later, the answer says when. A patient told before then that the lot was not recalled may need a call back.</li>
         <li><b>Browsing:</b> recalls updated in the last 30 days are listed right after the early notices.</li>
         <li><b>Classified:</b> a recall FDA posted as "Not Yet Classified" that now has a class and a recall number.</li>
@@ -749,13 +753,32 @@
       lots ? 'Lot list changed ' : has('product') ? 'Product updated ' : 'Updated ';
     return { upd: true, text: t + nice(r.updDate, false) };
   }
+  // One line for the card: the newest FDA update, in plain words.
+  var ICON_UPD = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+  function updLine(r) {
+    var u = r.upd.filter(function (x) { return x.date === r.updDate; }), parts = [];
+    u.forEach(function (x) {
+      if (x.kind === 'lots') {
+        var a = x.added || [];
+        parts.push(a.length ? (a.length === 1 ? 'lot ' : 'lots ') + a.slice(0, 4).map(function (x) { return '<span class="code">' + esc(x) + '</span>'; }).join(', ') +
+          (a.length > 4 ? ' and ' + (a.length - 4) + ' more' : '') + ' added' : 'lot list changed');
+      } else if (x.kind === 'class') parts.push('class changed from ' + esc(x.from) + ' to ' + esc(x.to));
+      else if (x.kind === 'classified') parts.push('classified as ' + esc(x.to));
+      else if (x.kind === 'product') parts.push('product description changed');
+      else if (x.kind === 'reason') parts.push('reason for recall changed');
+    });
+    if (!parts.length) return '';
+    var t = parts.join('; ');
+    return '<span class="r-upd">' + ICON_UPD + '<span>Updated by FDA ' + esc(nice(r.updDate)) + ': ' + t +
+      (r.upd.length > u.length ? ' (earlier updates in the details)' : '') + '</span></span>';
+  }
   function tagHtml(t) { return t.upd ? '<span class="tag upd">' + esc(t.text) + '</span>' : '<span class="tag">' + esc(t) + '</span>'; }
   function updBox(r) {
     if (!r.upd.length) return '';
     var items = r.upd.slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).map(function (u) {
       var d = esc(nice(u.date)) + ': ';
-      if (u.kind === 'lots') return '<li>' + d + (u.added.length ? (u.added.length === 1 ? 'lot ' : 'lots ') + '<span class="code">' + u.added.map(esc).join(', ') + '</span> added' : 'lot list reworded') +
-        (u.removed.length ? (u.added.length ? '; ' : ', ') + '<span class="code">' + u.removed.map(esc).join(', ') + '</span> no longer listed' : '') + '.</li>';
+      if (u.kind === 'lots') return '<li>' + d + (u.added.length ? (u.added.length === 1 ? 'lot ' : 'lots ') + u.added.map(function (x) { return '<span class="code">' + esc(x) + '</span>'; }).join(', ') + ' added' : 'lot list reworded') +
+        (u.removed.length ? (u.added.length ? '; ' : ', ') + u.removed.map(function (x) { return '<span class="code">' + esc(x) + '</span>'; }).join(', ') + ' no longer listed' : '') + '.</li>';
       if (u.kind === 'class') return '<li>' + d + 'class changed from ' + esc(u.from) + ' to ' + esc(u.to) + '.</li>';
       if (u.kind === 'classified') return '<li>' + d + 'FDA classified it as ' + esc(u.to) + '. It was posted earlier as not yet classified.</li>';
       if (u.kind === 'product') return '<li>' + d + 'product description changed. Before: <span class="note">' + esc(u.before) + '</span></li>';
@@ -923,7 +946,7 @@
       '<span class="r-main"><span class="r-name">' + esc(r.name) + '</span>' + (r.sub ? '<span class="r-gen">' + esc(r.sub) + '</span>' : '') +
       '<span class="r-why">' + esc(r.reason || 'Reason not stated') + '</span>' +
       '<span class="r-meta"><span class="firm">' + esc(r.firm) + '</span><span>' + (r.early ? 'California notice ' : 'Started ') + esc(nice(r.init)) + '</span>' +
-      (r.num ? '<span class="code">' + esc(r.num) + '</span>' : '') + '</span>' +
+      (r.num ? '<span class="code">' + esc(r.num) + '</span>' : '') + '</span>' + (r.updDate ? updLine(r) : '') +
       (r.where ? '<span class="r-where">' + ({ company: 'Matched on the company name', reason: 'Matched in the reason for recall, not the product name',
         ndcfda: 'Matched an NDC FDA links to this product, not one named in the recall. Check the strength and size.' })[r.where] + '</span>' : '');
     if (lot.length >= 3) {
@@ -934,7 +957,7 @@
         : '<span class="r-lot miss">' + DOT_OK + 'Lot ' + lotShown() + (r.early ? ' is not in this notice' : ' is not on this recall\'s lot list') + '</span>';
     }
     h += '</span><span class="r-side">' + (r.cls ? '<span class="stk ' + k + '">' + esc(r.cls) + '</span>' : '') + (r.early ? '' : status(r)) +
-      r.tags.map(tagHtml).join('') + '</span></button>';
+      r.tags.filter(function (t) { return !t.upd; }).map(tagHtml).join('') + '</span></button>';
     if (sel && !WIDE.matches) h += '<div class="pane inline" id="pane">' + paneBody(r) + '</div>';
     return h;
   }
