@@ -36,6 +36,11 @@ jobs:
         run: python3 .github/scripts/fetch_alerts.py
       - name: Refresh the saved copy of FDA's recall data
         run: python3 .github/scripts/build_recalls.py
+      # Lots added, class changes and other updates FDA makes to recalls it already posted.
+      # FDA's data has no update history, so compare with the last saved copy. May fail on its own.
+      - name: Record FDA's updates to existing recalls
+        continue-on-error: true
+        run: python3 .github/scripts/build_updates.py
       # Early notices from the California Board of Pharmacy, usually about two weeks before FDA's data.
       # A failure here must not stop the FDA data from being saved, so it may fail on its own.
       - name: Read California's early recall notices
@@ -46,10 +51,10 @@ jobs:
       - name: Commit if changed
         id: commit
         run: |
-          if git status --porcelain alerts.json recalls.json checked.json early.json | grep -q .; then
+          if git status --porcelain alerts.json recalls.json checked.json early.json updates.json | grep -q .; then
             git config user.name "recall-watch-bot"
             git config user.email "noreply@github.com"
-            git add alerts.json recalls.json checked.json early.json
+            git add alerts.json recalls.json checked.json early.json updates.json
             git commit -m "Update recall news and FDA data"
             git push
             echo "changed=yes" >> "$GITHUB_OUTPUT"

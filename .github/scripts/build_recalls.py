@@ -165,6 +165,7 @@ def main():
                         "|".join(sorted(set(o.get("route", []) or []))),
                         "|".join(ndcs(r)[0]),
                         "|".join(ndcs(r)[1]),
+                        r.get("event_id", ""),   # links a recall posted before it had a number to the numbered one later
                     ])
     if len(rows) < 1000:
         raise SystemExit(f"only {len(rows)} recalls parsed, refusing to overwrite recalls.json")
@@ -174,7 +175,7 @@ def main():
         "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "since": SINCE,
         "fields": ["recall_number", "classification", "status", "firm", "product", "reason", "lots",
-                   "initiated", "posted", "terminated", "distribution", "brand", "generic", "route", "ndcs", "ndcs_fda"],
+                   "initiated", "posted", "terminated", "distribution", "brand", "generic", "route", "ndcs", "ndcs_fda", "event"],
         "rows": rows,
     }
     OUT.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
