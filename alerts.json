@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T16:07:24Z",
+ "updated": "2026-12-23T17:35:35Z",
  "items": [
   {
    "title": "Chocolate lentils recalled over undeclared milk: FDA - NewsNation",
@@ -9,13 +9,6 @@
    "summary": "Chocolate lentils recalled over undeclared milk: FDA NewsNation"
   },
   {
-   "title": "FDA Announces Salad Recall in 6 States Over Listeria Concerns - Black America Web",
-   "source": "Black America Web",
-   "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1yekpTTHd4d2pQU05CeGlILXBxYjdVZkNNM2JQbWViWTl2VFViRkI5R00wQXFlWllCalQtTjVPaks4eXhWRnh1dTQ3OWpjUDVGVDA0U1RTRUlvVXZHX2FuYXJaNFVmM2c?oc=5",
-   "date": "2026-12-21",
-   "summary": "FDA Announces Salad Recall in 6 States Over Listeria Concerns Black America Web"
-  },
-  {
    "title": "FDA Announces Recall on Lettuce for Potential Listeria Contamination - Allrecipes",
    "source": "Allrecipes",
    "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPT0ZFUXpZcHBxSnYzWkgtR3lldngzMUpqaWliWEZpNS1IaC1id1RoVDhYSHpyS21CYUhiZnVhYkFHVmxmZnpyVnRiYWplWlB4YmJ1VkszWVVrZHotRDhLLXMxdTd5Y2dsSjVqSnAxQ1UxTEVsSzBSUmRDTlUzRDRDLXV5T05QV1FsSTUzSm5fd3lxdw?oc=5",
@@ -23,11 +16,11 @@
    "summary": "FDA Announces Recall on Lettuce for Potential Listeria Contamination Allrecipes"
   },
   {
-   "title": "FDA Announces Recall of Lettuce That Tested Positive for Listeria - Health.com",
-   "source": "Health.com",
-   "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1LN0JGQXNoSFZIdGZXamZkcDYxWVVzV2tJVVVuS1EwVnFsMXlwMFloMWN6aGNoVTBIWnFqSnh3ZDAtc0RWeWJ3Xzl1TTZzQV9BdkJCVGRUZXdjUUxBWVZSS3BGcTREUUtzQkpWag?oc=5",
+   "title": "FDA Announces Salad Recall in 6 States Over Listeria Concerns - Black America Web",
+   "source": "Black America Web",
+   "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1yekpTTHd4d2pQU05CeGlILXBxYjdVZkNNM2JQbWViWTl2VFViRkI5R00wQXFlWllCalQtTjVPaks4eXhWRnh1dTQ3OWpjUDVGVDA0U1RTRUlvVXZHX2FuYXJaNFVmM2c?oc=5",
    "date": "2026-12-21",
-   "summary": "FDA Announces Recall of Lettuce That Tested Positive for Listeria Health.com"
+   "summary": "FDA Announces Salad Recall in 6 States Over Listeria Concerns Black America Web"
   },
   {
    "title": "Popular Brand of Spring Mix Salad Greens Recalled in 6 States Over Listeria Risk: See the Product List - TODAY.com",
@@ -35,6 +28,13 @@
    "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNQnpDOWJFMUdHRkVncWZPWEpRM0o1MHU4MHJpUGRuZjJBdmdjeFhtbDN1VzNfeTNCaEt1RHZzYWFWbmdXV1Zudmt2YWlUMmFIemRTYnc3MHNmb2VSYU9uNGdvT2l3SEtiVm1OYXBOb1QzSVVzdllKMVQ2MU9McFFsbGdDUFo3LXBkd2VQQ0pmY3BTZDRCQlhJcmlxUXZoazI3cUNENjkwSWU?oc=5",
    "date": "2026-12-21",
    "summary": "Popular Brand of Spring Mix Salad Greens Recalled in 6 States Over Listeria Risk: See the Product List TODAY.com"
+  },
+  {
+   "title": "FDA Announces Recall of Lettuce That Tested Positive for Listeria - Health.com",
+   "source": "Health.com",
+   "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1LN0JGQXNoSFZIdGZXamZkcDYxWVVzV2tJVVVuS1EwVnFsMXlwMFloMWN6aGNoVTBIWnFqSnh3ZDAtc0RWeWJ3Xzl1TTZzQV9BdkJCVGRUZXdjUUxBWVZSS3BGcTREUUtzQkpWag?oc=5",
+   "date": "2026-12-21",
+   "summary": "FDA Announces Recall of Lettuce That Tested Positive for Listeria Health.com"
   },
   {
    "title": "GoMacro Voluntarily Recalls Select Lots of Cherries + Berries MacroBar and Breakfast Variety Pack Due to Potential Health Risk From Cherry Pits and Fragments - U.S. Food and Drug Administration (.gov)",
@@ -70,6 +70,13 @@
    "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPa1NoRnhxenlFYXl6YmxyVTg2Mld0cDRfRkMwVUZ2RzBKdC1TQ2RQNkREazAwNjlIcHgzeGlhQ3lmaEFpMDVvbGpBYU1HZDlKUFMwUWhIVmtNMExBT3lxWVZNVWluQWQyYUhhT3lGZVpzOHZhZzNZNWZpUmY5STkxWVB0QzZqTW9ZLW04cFpYOGl5SFdIblZSckhYVmI4NUZNUXJ5SmMtbzFkLUJJemR4eQ?oc=5",
    "date": "2026-12-08",
    "summary": "Highest FDA recall issued for certain positive airway pressure devices | AHA News American Hospital Association"
+  },
+  {
+   "title": "The Company Behind That Massive Powdered Milk Recall Declined to Expand It When the FDA Asked - Gizmodo",
+   "source": "Gizmodo",
+   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPc0psRE83VkZCdFZsa0l4R3kwT1RRRXREOVZGai1ZV1djNndQRHY0a0tLZ1FvS2xMZlJ4WWtBXzQ3LTFVZ2xJcGpGd1Q3NFdrdmVsY18xM200Z0hMcG5UY05qNFFNUC02WkU2YTdNQVJjcjNTT3RGamduaTZkaDBwQTNUVDZ4XzR3ZThFUlhYTi1KTlV4Vk1OQWlpYjM0RmdPV3dQNk5DRTRfeU5VTnpHY2E3dUZRd296NEx0MmxnYnAyUQ?oc=5",
+   "date": "2026-12-08",
+   "summary": "The Company Behind That Massive Powdered Milk Recall Declined to Expand It When the FDA Asked Gizmodo"
   },
   {
    "title": "FDA: Over 7 Million Prescription Acid Reflux Tablets Recalled Nationwide - The Healthy",
@@ -119,6 +126,13 @@
    "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQQTU2bEJVUGFGNVJGdDhmcVUxT1hYUWtaRVFDRlM1YXAwa0FVcXEzQXA0ekxZRTNrUXdpTjhIVW90dDlJSXZGZ1BMekZ6bzBmRjhHWjhiWlNUNm00VjZUS1lwazJSeWpvaFFyTVllRnExaHNZZkpZNFlJN1owNWpMZGJTeHlHVU1UNThPNms5cXZuN1VvYnNraWpZWGU0VUtUX0kwSVNVcEdfNkkxZDZ6d2VseTJzVjV3S2hNYl9nVFpzcUJjSUpUX2VtWlctVGxKajdPXzNvbVBFRWdrdWc?oc=5",
    "date": "2026-11-25",
    "summary": "Insulin Pump Recall: Tandem Diabetes Removes Tandem Mobi Insulin Pumps U.S. Food and Drug Administration (.gov)"
+  },
+  {
+   "title": "Ibuprofen recalled nationwide over contaminent: FDA - The Hill",
+   "source": "The Hill",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxNMGJ0WFpKYmdSbmV1OWlpTFhnQl9oUTluTGxzS2lIOFYwYnNod19Ob2wxWV83YmlrTjBwc2tGMThvN3p6YUs1LWhrckZERXlOOWtGaE51NVpnbjlpZWZibVVCR3VvaWVSM2xLQlJjNTY0Sm02cnB1NVRjS05LRjhZd2VFSi1tLXl6NTQyUXFqVzJjTzBwZ1prMXVNZ3FRd9IBowFBVV95cUxOSG1VTXRpQjdqdVRoSmRNUElOd2p6VzhuY0RwOTlXVTdhQkZ0ci15dWdtUUsxTkxCQUc3UUZfTl9qRWhyRjNHRjNYTmFMLVRteWlBdy1BM2l1emJHblRkZVJJckZXSUNUaWRCTDhrRDBkNHVKZmp1OHRnSHpJb1dsdWttS0tCX2dlNmRlOElHUzAyTW1vM1lMdEx1bVhwWEpfU244?oc=5",
+   "date": "2026-11-25",
+   "summary": "Ibuprofen recalled nationwide over contaminent: FDA The Hill"
   },
   {
    "title": "FDA Warns of Blood Pressure Drug Recall Due to Potential \u2018Metal Contamination\u2019 - The Healthy",
@@ -254,11 +268,11 @@
    "summary": "Olmesartan blood pressure medication recall: FDA alert across the United States Beinsure"
   },
   {
-   "title": "Blood pressure medication recalled as it may be ineffective, FDA says - KHOU",
-   "source": "KHOU",
-   "link": "https://news.google.com/rss/articles/CBMihAJBVV95cUxQcWZDOWhnRWZZWmZNSGZrNTRPd2UwX2JoVWdqb0lhODJ0Smo2aXNwaDlMU2cwSVJrcE4zWXV1cXgyVUxJWTE3dVpUSWExNUs3UExtbmY5YzRLY3ItTHhxYXhzWFNaSml5dGlZTVd2ZGduaVNseHNzUWQtMThwVVJUWnJsbjFSSW0yRHRtOTVfQ2dRTVlyMl9ZUnV2OWt6aF82QUQ5RERPRUZSV3g2eFJ6ajhyV09SWU1xVjRLUVZZQjlEOGFnUHdxQ2N0YUc5ZlVsOUp4dkp0aEtFM2V2MDBFbDVid1laa1BwR1FnbDh2cWpqdXVvd1htZUxUMGxnZ1pfWjF5dw?oc=5",
+   "title": "Blood pressure medication recalled as it may be ineffective, FDA says - WUSA9",
+   "source": "WUSA9",
+   "link": "https://news.google.com/rss/articles/CBMihgJBVV95cUxOcWc2dXRVaWxIUEhJeWNTNld4V3pDOFhSMmVXNTl0S19uWFpYRG5FUTNrMjdrcl93UGNzZU5DU0k2Z1hfNEVhbmhIV3poR3VNYWpfYUlsWUhOTDVJUGMtNW42clBVX21IUUVvanYyNEVmSUdEbTFZTl9aNjBCZHlhSVFWVXp1eDNVZ1F5a2I2eVMwZUxkWWUwWTZtTlRjWEtoWHhLSS1SYUZucEdoQWJvVG9JNUtsYThTSGt4ZkJUSG1lcy1mSUZOMjROeno5X2ZQd0VQNkZBLWxhZ1pQWmN3MXRpcHcxamZZcU9Ddk5kclZ6YUFiM1JINUFtZXlteHZCX24wd3pB?oc=5",
    "date": "2026-11-02",
-   "summary": "Blood pressure medication recalled as it may be ineffective, FDA says KHOU"
+   "summary": "Blood pressure medication recalled as it may be ineffective, FDA says WUSA9"
   },
   {
    "title": "FDA issues highest recall for certain radioimmunoassay products, glucose meters - American Hospital Association",
